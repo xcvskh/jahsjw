@@ -5,7 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'src/**'
-  workflow_dispatch: # Cria um botão "Run workflow" pra você testar na mão
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,21 +17,22 @@ jobs:
       - name: Pegar codigo
         uses: actions/checkout@v4
 
-      - name: Preparar ambiente
-        uses: actions/setup-node@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
         with:
-          node-version: '20'
+          python-version: '3.11'
 
       - name: Ofuscar codigo
         run: |
           mkdir -p dist
-          # TROQUE A LINHA ABAIXO PELO COMANDO DO SEU OFUSCADOR
-          cp -r src/* dist/
+          git clone https://github.com/vo3pal/obscura.git /tmp/obscura
+          pip install -r /tmp/obscura/requirements.txt
+          python /tmp/obscura/main.py src/hub.lua --mode vm -o dist/hub.lua
 
       - name: Salvar versao ofuscada
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add dist/
-          git diff --staged --quiet || git commit -m "chore: atualiza codigo em dist"
+          git diff --staged --quiet || git commit -m "chore: ofusca hub automaticamente"
           git push
