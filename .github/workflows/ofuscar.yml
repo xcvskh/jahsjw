@@ -2,9 +2,10 @@ name: Ofuscar automatico
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, principal ]
     paths:
       - 'src/**'
+      - '.github/workflows/ofuscar.yml'
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,32 @@ jobs:
           mkdir -p dist
           node -e '
             const fs = require("fs");
-            const src = fs.readFileSync("src/hub.lua", "utf8");
+            const path = require("path");
+
+            function acharLua(dir) {
+              for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (item.name === "dist" || item.name === ".git" || item.name === "node_modules") continue;
+                const full = path.join(dir, item.name);
+                if (item.isDirectory()) {
+                  const found = acharLua(full);
+                  if (found) return found;
+                } else if (item.name.endsWith(".lua")) {
+                  return full;
+                }
+              }
+              return null;
+            }
+
+            const origem = fs.existsSync("src/hub.lua")
+              ? "src/hub.lua"
+              : (fs.existsSync(".github/workflows/src/hub.lua") ? ".github/workflows/src/hub.lua" : acharLua("."));
+
+            if (!origem) {
+              throw new Error("Nenhum arquivo .lua encontrado no repositorio!");
+            }
+
+            console.log("A ler ficheiro:", origem);
+            const src = fs.readFileSync(origem, "utf8");
             const bytes = Array.from(Buffer.from(src, "utf8"));
             const out = [
               "local _b={" + bytes.join(",") + "}",
