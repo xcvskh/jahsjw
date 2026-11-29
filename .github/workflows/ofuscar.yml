@@ -1,11 +1,48 @@
+name: Ofuscar automatico
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ofuscar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pegar codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Ofuscar codigo
         run: |
           mkdir -p dist
-          npm install luamin
           node -e '
             const fs = require("fs");
-            const luamin = require("luamin");
-            const codigo = fs.readFileSync("src/hub.lua", "utf8");
-            const minificado = luamin.minify(codigo);
-            fs.writeFileSync("dist/hub.lua", minificado, "utf8");
+            const src = fs.readFileSync("src/hub.lua", "utf8");
+            const bytes = Array.from(Buffer.from(src, "utf8"));
+            const out = [
+              "local _b={" + bytes.join(",") + "}",
+              "local _t={}",
+              "for _i=1,#_b do _t[_i]=string.char(_b[_i]) end",
+              "local _f=loadstring(table.concat(_t))",
+              "if _f then return _f() end"
+            ].join("\n");
+            fs.writeFileSync("dist/hub.lua", out, "utf8");
           '
+
+      - name: Salvar versao ofuscada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dist/
+          git diff --staged --quiet || git commit -m "chore: ofusca hub automaticamente"
+          git push
