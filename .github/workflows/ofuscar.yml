@@ -1,0 +1,37 @@
+name: Ofuscar automatico
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+  workflow_dispatch: # Cria um botão "Run workflow" pra você testar na mão
+
+permissions:
+  contents: write
+
+jobs:
+  ofuscar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pegar codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar ambiente
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ofuscar codigo
+        run: |
+          mkdir -p dist
+          # TROQUE A LINHA ABAIXO PELO COMANDO DO SEU OFUSCADOR
+          cp -r src/* dist/
+
+      - name: Salvar versao ofuscada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dist/
+          git diff --staged --quiet || git commit -m "chore: atualiza codigo em dist"
+          git push
