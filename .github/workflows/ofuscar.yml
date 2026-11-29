@@ -2,7 +2,7 @@ name: Ofuscar automatico
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, principal ]
     paths:
       - 'src/**'
   workflow_dispatch:
@@ -17,17 +17,15 @@ jobs:
       - name: Pegar codigo
         uses: actions/checkout@v4
 
-      - name: Preparar Python
-        uses: actions/setup-python@v5
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
         with:
-          python-version: '3.11'
+          node-version: '20'
 
       - name: Ofuscar codigo
         run: |
           mkdir -p dist
-          git clone https://github.com/vo3pal/obscura.git /tmp/obscura
-          pip install -r /tmp/obscura/requirements.txt
-          python /tmp/obscura/main.py src/hub.lua --mode vm -o dist/hub.lua
+          npx luamin -f src/hub.lua > dist/hub.lua
 
       - name: Salvar versao ofuscada
         run: |
