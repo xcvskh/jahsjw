@@ -1,1 +1,2141 @@
-local REDZ_LIB_URLS={(string.char(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,116,108,114,101,100,122,47,76,105,98,114,97,114,121,47,114,101,102,115,47,104,101,97,100,115,47,109,97,105,110)..string.char(47,86,53,47,83,111,117,114,99,101,46,108,117,97)),(string.char(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,116,108,114,101,100,122,47,108,105,98,114,97,114,121,47,114,101,102,115,47,104,101,97,100,115,47,109,97,105,110)..string.char(47,114,101,100,122,76,105,98,86,53,46,108,117,97)),(string.char(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,110,104,97,116,48,50,53,56,47,82,101,100,122,45,85,73,45,76,105,98,114,97,114,121,47,114,101,102,115,47)..string.char(104,101,97,100,115,47,109,97,105,110,47,77,97,105,110,46,108,117,97)),}local WIND_UI_URL=(string.char(104,116,116,112,115,58,47,47,103,105,116,104,117,98,46,99,111,109,47,70,111,111,116,97,103,101,115,117,115,47,87,105,110,100,85,73,47,114,101,108,101,97,115,101,115,47,108,97,116,101,115,116,47,100,111,119,110,108,111,97,100,47,109,97)..string.char(105,110,46,108,117,97))local REDZ_BOTAO_ID=string.char(57,54,54,54,52,51,55,55,57,53,54,57,52,54)local DISCORD_LINK=string.char(104,116,116,112,115,58,47,47,100,105,115,99,111,114,100,46,103,103,47,107,53,82,100,89,90,116,120,102)local function carregarLibHttp(urls)for _,url in ipairs(urls)do local okHttp,body=pcall(function()return game:HttpGet(url)end)if okHttp and type(body)==string.char(115,116,114,105,110,103)and#body>50 and not body:find(string.char(52,48,52,58,32,78,111,116,32,70,111,117,110,100))then local okLoad,chunk=pcall(function()return loadstring(body)end)if okLoad and type(chunk)==string.char(102,117,110,99,116,105,111,110)then local okRun,lib=pcall(chunk)if okRun and type(lib)==string.char(116,97,98,108,101)then return lib end end end end return nil end local redzlib=carregarLibHttp(REDZ_LIB_URLS)if not redzlib then warn(string.char(91,67,108,117,98,32,66,114,111,111,107,115,93,32,70,97,108,104,97,32,97,111,32,99,97,114,114,101,103,97,114,32,114,101,100,122,108,105,98,32,40,72,84,84,80,32,52,48,52,32,47,32,114,101,100,101,41,46))return end local LP=game:GetService(string.char(80,108,97,121,101,114,115)).LocalPlayer local RunService=game:GetService(string.char(82,117,110,83,101,114,118,105,99,101))local Players=game:GetService(string.char(80,108,97,121,101,114,115))local HttpService=game:GetService(string.char(72,116,116,112,83,101,114,118,105,99,101))local TextChatService=game:GetService(string.char(84,101,120,116,67,104,97,116,83,101,114,118,105,99,101))local ReplicatedStorage=game:GetService(string.char(82,101,112,108,105,99,97,116,101,100,83,116,111,114,97,103,101))local SoundService=game:GetService(string.char(83,111,117,110,100,83,101,114,118,105,99,101))local LINK_BANCO=string.char(104,116,116,112,115,58,47,47,109,101,117,45,104,117,98,45,116,101,115,116,101,45,100,101,102,97,117,108,116,45,114,116,100,98,46,102,105,114,101,98,97,115,101,105,111,46,99,111,109)local ADMINS_EXTRA={[string.char(110,105,118,101,108,49,97,116,101,110,105,118,101,108,50,54,48,48,95,112)]=true,[string.char(109,105,103,117,101,108,122,105,110,104,111,53,48,54,51,56)]=true,}local tempoAdminTemporario=nil local AdminWinRef=nil local AdminUIRef=nil local adminExpiradoNotificado=false local function notificar(titulo,msg,_duracao)pcall(function()game:GetService(string.char(83,116,97,114,116,101,114,71,117,105)):SetCore(string.char(83,101,110,100,78,111,116,105,102,105,99,97,116,105,111,110),{Title=tostring(titulo or string.char(67,108,117,98,32,66,114,111,111,107,115)),Text=tostring(msg or""),Duration=tonumber(_duracao)or 3})end)end local function atualizarDropdownRedz(dropObj,novaLista)if not dropObj then return end local listaSegura=type(novaLista)==string.char(116,97,98,108,101)and novaLista or{}pcall(function()if type(dropObj.Refresh)==string.char(102,117,110,99,116,105,111,110)then dropObj:Refresh(listaSegura,true)return end if type(dropObj.Set)==string.char(102,117,110,99,116,105,111,110)then dropObj:Set(listaSegura)return end if type(dropObj.Clear)==string.char(102,117,110,99,116,105,111,110)and type(dropObj.Add)==string.char(102,117,110,99,116,105,111,110)then dropObj:Clear()for _,item in ipairs(listaSegura)do dropObj:Add(item)end end end)end local function pedirHttp(dados)local req=(syn and syn.request)or(http and http.request)or request or(fluxus and fluxus.request)return type(req)==string.char(102,117,110,99,116,105,111,110)and req(dados)or nil end local function buscarAdminTemporarioNoFirebase(userId)local ok,res=pcall(function()return pedirHttp({Url=LINK_BANCO..string.char(47,97,100,109,105,110,115,84,101,109,112,111,114,97,114,105,111,115,47)..tostring(userId)..string.char(46,106,115,111,110),Method=string.char(71,69,84)})end)if ok and res and res.Body and res.Body~=""and res.Body~=string.char(110,117,108,108)then local decOk,dados=pcall(function()return HttpService:JSONDecode(res.Body)end)if decOk and type(dados)==string.char(116,97,98,108,101)and type(dados.expiraEm)==string.char(110,117,109,98,101,114)then if os.time()<dados.expiraEm then return dados.expiraEm end end end return nil end local function hasTemporaryAdminActive()if type(tempoAdminTemporario)==string.char(110,117,109,98,101,114)then if os.time()<tempoAdminTemporario then return true else tempoAdminTemporario=nil end end return false end local function isLocalAdminOrOwner()local n=string.lower(tostring(LP.Name))local d=string.lower(tostring(LP.DisplayName))if n==string.char(108,117,99,99,97,115,120,116,116)or d==string.char(108,117,99,99,97,115,120,116,116)or ADMINS_EXTRA[n]or ADMINS_EXTRA[d]==true then return true end return hasTemporaryAdminActive()end local function getRoleTag(player)if not player then return string.char(85,83,85,195,129,82,73,79,32,70,82,69,69)end local n=string.lower(tostring(player.Name))local d=string.lower(tostring(player.DisplayName))if n==string.char(108,117,99,99,97,115,120,116,116)or d==string.char(108,117,99,99,97,115,120,116,116)then return string.char(79,87,78,69,82)elseif n==string.char(110,105,118,101,108,49,97,116,101,110,105,118,101,108,50,54,48,48,95,112)or d==string.char(110,105,118,101,108,49,97,116,101,110,105,118,101,108,50,54,48,48,95,112)then return string.char(67,114,101,97,116,111,114,32,48,50)elseif ADMINS_EXTRA[n]or ADMINS_EXTRA[d]==true then return string.char(85,83,85,195,129,82,73,79,32,65,68,77,73,78)elseif player==LP and hasTemporaryAdminActive()then return string.char(85,83,85,195,129,82,73,79,32,65,68,77,73,78)else return string.char(85,83,85,195,129,82,73,79,32,70,82,69,69)end end tempoAdminTemporario=buscarAdminTemporarioNoFirebase(LP.UserId)local activeScriptUsers={}local function registrarPresencaNoScript()pcall(function()pedirHttp({Url=LINK_BANCO..string.char(47,117,115,117,97,114,105,111,115,65,116,105,118,111,115,47)..tostring(LP.UserId)..string.char(46,106,115,111,110),Method=string.char(80,85,84),Headers={[string.char(67,111,110,116,101,110,116,45,84,121,112,101)]=string.char(97,112,112,108,105,99,97,116,105,111,110,47,106,115,111,110)},Body=HttpService:JSONEncode({userId=LP.UserId,name=LP.Name,role=getRoleTag(LP),timestamp=os.time()})})end)end local function removerTagDePersonagem(character)if not character then return end local head=character:FindFirstChild(string.char(72,101,97,100))if head then local oldTag=head:FindFirstChild(string.char(67,108,117,98,66,114,111,111,107,115,72,101,97,100,84,97,103))if oldTag then oldTag:Destroy()end end end local function aplicarTagEmPersonagem(targetPlayer,character)if not targetPlayer or not character then return end if targetPlayer==LP then return end if not activeScriptUsers[tostring(targetPlayer.UserId)]then removerTagDePersonagem(character)return end local head=character:FindFirstChild(string.char(72,101,97,100))or character:WaitForChild(string.char(72,101,97,100),5)if not head then return end removerTagDePersonagem(character)local tagText=getRoleTag(targetPlayer)local billboard=Instance.new(string.char(66,105,108,108,98,111,97,114,100,71,117,105))billboard.Name=string.char(67,108,117,98,66,114,111,111,107,115,72,101,97,100,84,97,103)billboard.Adornee=head billboard.Size=UDim2.fromOffset(130,26)billboard.StudsOffset=Vector3.new(0,3.1,0)billboard.AlwaysOnTop=false billboard.MaxDistance=80 billboard.Parent=head local frame=Instance.new(string.char(70,114,97,109,101))frame.Size=UDim2.fromScale(1,1)frame.BackgroundColor3=Color3.fromRGB(15,15,15)frame.BackgroundTransparency=0.1 frame.BorderSizePixel=0 frame.Parent=billboard local corner=Instance.new(string.char(85,73,67,111,114,110,101,114))corner.CornerRadius=UDim.new(0,6)corner.Parent=frame local stroke=Instance.new(string.char(85,73,83,116,114,111,107,101))stroke.Color=Color3.fromRGB(45,45,45)stroke.Thickness=1 stroke.Parent=frame local label=Instance.new(string.char(84,101,120,116,76,97,98,101,108))label.Size=UDim2.fromScale(1,1)label.BackgroundTransparency=1 label.Text=tagText label.TextColor3=Color3.fromRGB(255,255,255)label.TextScaled=true label.Font=Enum.Font.GothamBold label.Parent=frame local padding=Instance.new(string.char(85,73,80,97,100,100,105,110,103))padding.PaddingLeft=UDim.new(0,6)padding.PaddingRight=UDim.new(0,6)padding.PaddingTop=UDim.new(0,3)padding.PaddingBottom=UDim.new(0,3)padding.Parent=label end local function atualizarTagsDeTodos()for _,plr in ipairs(Players:GetPlayers())do if plr~=LP and plr.Character then if activeScriptUsers[tostring(plr.UserId)]then aplicarTagEmPersonagem(plr,plr.Character)else removerTagDePersonagem(plr.Character)end end end end local function configurarTagsDeJogadores()for _,plr in ipairs(Players:GetPlayers())do if plr~=LP then plr.CharacterAdded:Connect(function(char)task.wait(0.2)if activeScriptUsers[tostring(plr.UserId)]then aplicarTagEmPersonagem(plr,char)end end)end end Players.PlayerAdded:Connect(function(plr)if plr~=LP then plr.CharacterAdded:Connect(function(char)task.wait(0.2)if activeScriptUsers[tostring(plr.UserId)]then aplicarTagEmPersonagem(plr,char)end end)end end)end configurarTagsDeJogadores()task.spawn(function()registrarPresencaNoScript()while task.wait(5)do if type(tempoAdminTemporario)==string.char(110,117,109,98,101,114)and os.time()>=tempoAdminTemporario then tempoAdminTemporario=nil pcall(function()if AdminWinRef then if type(AdminWinRef.Destroy)==string.char(102,117,110,99,116,105,111,110)then AdminWinRef:Destroy()elseif type(AdminWinRef.Close)==string.char(102,117,110,99,116,105,111,110)then AdminWinRef:Close()end AdminWinRef=nil end end)if not adminExpiradoNotificado then adminExpiradoNotificado=true notificar(string.char(65,100,109,105,110,32,69,120,112,105,114,97,100,111),string.char(83,101,117,32,116,101,109,112,111,32,100,101,32,97,100,109,105,110,32,97,99,97,98,111,117,46,32,86,111,108,116,111,117,32,112,97,114,97,32,85,83,85,195,129,82,73,79,32,70,82,69,69,46),5)end end registrarPresencaNoScript()local ok,resposta=pcall(function()return pedirHttp({Url=LINK_BANCO..string.char(47,117,115,117,97,114,105,111,115,65,116,105,118,111,115,46,106,115,111,110),Method=string.char(71,69,84)})end)if ok and resposta and resposta.Body and resposta.Body~=string.char(110,117,108,108)then local decOk,lista=pcall(function()return HttpService:JSONDecode(resposta.Body)end)if decOk and type(lista)==string.char(116,97,98,108,101)then local novaLista={}local agora=os.time()for uidStr,info in pairs(lista)do if type(info)==string.char(116,97,98,108,101)and tonumber(info.timestamp)and(agora-tonumber(info.timestamp))<=20 then novaLista[tostring(uidStr)]=true end end activeScriptUsers=novaLista atualizarTagsDeTodos()end end end end)local GRWM_ID=string.char(49,48,56,51,48,54,52,50,51,54,55,57,53,49,55)local VOLUME_GRWM=0.2 local musicaPausadaManualmente=false local tempoDecorridoMusica=0 local LIMITE_LOOP_SEGUNDOS=90 local grwmSound=Instance.new(string.char(83,111,117,110,100))grwmSound.Name=string.char(67,108,117,98,66,114,111,111,107,115,95,71,82,87,77,95,65,117,116,111)grwmSound.SoundId=string.char(114,98,120,97,115,115,101,116,105,100,58,47,47)..GRWM_ID grwmSound.Volume=VOLUME_GRWM grwmSound.Looped=true pcall(function()grwmSound.Parent=SoundService end)local function iniciarOuReiniciarGRWM(reiniciarDoZero)musicaPausadaManualmente=false if reiniciarDoZero then tempoDecorridoMusica=0 end pcall(function()if not grwmSound or not grwmSound.Parent then grwmSound=Instance.new(string.char(83,111,117,110,100))grwmSound.Name=string.char(67,108,117,98,66,114,111,111,107,115,95,71,82,87,77,95,65,117,116,111)grwmSound.SoundId=string.char(114,98,120,97,115,115,101,116,105,100,58,47,47)..GRWM_ID grwmSound.Looped=true grwmSound.Parent=SoundService end grwmSound.SoundId=string.char(114,98,120,97,115,115,101,116,105,100,58,47,47)..GRWM_ID grwmSound.Volume=VOLUME_GRWM if reiniciarDoZero then grwmSound.TimePosition=0 end grwmSound:Play()end)end local function pausarGRWM()musicaPausadaManualmente=true pcall(function()if grwmSound then grwmSound:Pause()end end)end iniciarOuReiniciarGRWM(true)task.spawn(function()while true do local dt=task.wait(0.25)if not musicaPausadaManualmente and grwmSound then tempoDecorridoMusica=tempoDecorridoMusica+dt if tempoDecorridoMusica>=LIMITE_LOOP_SEGUNDOS or grwmSound.TimePosition>=LIMITE_LOOP_SEGUNDOS then tempoDecorridoMusica=0 pcall(function()grwmSound.TimePosition=0 grwmSound:Play()end)elseif not grwmSound.IsPlaying then pcall(function()grwmSound.Volume=VOLUME_GRWM grwmSound:Play()end)end end end end)local jailSpawnCFrame=nil local isJailedLocal=false local function criarJaulaEm(targetPlayer,customCFrame)if not targetPlayer or not targetPlayer.Character then return end local hrp=targetPlayer.Character:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))if not hrp then return end local centerCF=customCFrame or hrp.CFrame local oldJail=workspace:FindFirstChild(string.char(73,99,101,74,97,105,108,95)..targetPlayer.Name)if oldJail then oldJail:Destroy()end local jail=Instance.new(string.char(77,111,100,101,108))jail.Name=string.char(73,99,101,74,97,105,108,95)..targetPlayer.Name jail.Parent=workspace local function makeWall(size,cf)local p=Instance.new(string.char(80,97,114,116))p.Size=size p.CFrame=centerCF*cf p.Anchored=true p.CanCollide=true p.Material=Enum.Material.Ice p.Color=Color3.fromRGB(0,150,255)p.Transparency=0.4 p.Parent=jail end makeWall(Vector3.new(10,1,10),CFrame.new(0,-4,0))makeWall(Vector3.new(10,1,10),CFrame.new(0,8,0))makeWall(Vector3.new(10,12,1),CFrame.new(0,2,-5))makeWall(Vector3.new(10,12,1),CFrame.new(0,2,5))makeWall(Vector3.new(1,12,10),CFrame.new(-5,2,0))makeWall(Vector3.new(1,12,10),CFrame.new(5,2,0))end local function removerJaulaDe(targetPlayer)if not targetPlayer then return end local jail=workspace:FindFirstChild(string.char(73,99,101,74,97,105,108,95)..targetPlayer.Name)if jail then jail:Destroy()end end local function prenderLocalNoJail(dados)local char=LP.Character local hrp=char and char:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))local baseCF=hrp and hrp.CFrame or CFrame.new(0,10,0)if dados and dados.jx and dados.jy and dados.jz then baseCF=CFrame.new(tonumber(dados.jx),tonumber(dados.jy),tonumber(dados.jz))end jailSpawnCFrame=baseCF isJailedLocal=true if hrp then pcall(function()hrp.CFrame=jailSpawnCFrame end)end criarJaulaEm(LP,jailSpawnCFrame)end local function soltarLocalDoJail()isJailedLocal=false jailSpawnCFrame=nil removerJaulaDe(LP)end LP.CharacterAdded:Connect(function(char)if isJailedLocal and jailSpawnCFrame then task.spawn(function()local hrp=char:WaitForChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116),8)task.wait(0.15)if isJailedLocal and jailSpawnCFrame and hrp then pcall(function()hrp.CFrame=jailSpawnCFrame end)criarJaulaEm(LP,jailSpawnCFrame)end end)end end)local function matarPersonagemLocal()local char=LP.Character local hum=char and char:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if hum then hum.Health=0 end end local function falarComandoNoChat(texto)local msg=tostring(texto or"")if msg==""then return end local enviou=false pcall(function()if TextChatService and TextChatService.ChatVersion==Enum.ChatVersion.TextChatService then local channels=TextChatService:FindFirstChild(string.char(84,101,120,116,67,104,97,110,110,101,108,115))local rbxGeneral=channels and channels:FindFirstChild(string.char(82,66,88,71,101,110,101,114,97,108))if rbxGeneral then rbxGeneral:SendAsync(msg)enviou=true end end end)if not enviou then pcall(function()local defaultChat=ReplicatedStorage:FindFirstChild(string.char(68,101,102,97,117,108,116,67,104,97,116,83,121,115,116,101,109,67,104,97,116,69,118,101,110,116,115))local sayMsg=defaultChat and defaultChat:FindFirstChild(string.char(83,97,121,77,101,115,115,97,103,101,82,101,113,117,101,115,116))if sayMsg then sayMsg:FireServer(msg,string.char(65,108,108))end end)end end local function mandarParaJogador(alvoPlayer,comando,extra)if not alvoPlayer then return false,string.char(74,111,103,97,100,111,114,32,105,110,118,195,161,108,105,100,111)end falarComandoNoChat(string.char(58)..tostring(comando)..string.char(32)..tostring(alvoPlayer.Name))local payload={de=LP.Name,comando=comando}if type(extra)==string.char(116,97,98,108,101)then for k,v in pairs(extra)do payload[k]=v end end local corpo=HttpService:JSONEncode(payload)local ok,res=pcall(function()return pedirHttp({Url=LINK_BANCO..string.char(47,114,101,99,97,100,111,115,47)..tostring(alvoPlayer.UserId)..string.char(46,106,115,111,110),Method=string.char(80,85,84),Headers={[string.char(67,111,110,116,101,110,116,45,84,121,112,101)]=string.char(97,112,112,108,105,99,97,116,105,111,110,47,106,115,111,110)},Body=corpo})end)return(ok and res~=nil),(not ok or not res)and string.char(70,97,108,104,97,32,110,97,32,65,80,73)or nil end task.spawn(function()while task.wait(2)do local ok,resposta=pcall(function()return pedirHttp({Url=LINK_BANCO..string.char(47,114,101,99,97,100,111,115,47)..tostring(LP.UserId)..string.char(46,106,115,111,110),Method=string.char(71,69,84)})end)if ok and resposta and resposta.Body and resposta.Body~=string.char(110,117,108,108)then local decOk,dados=pcall(function()return HttpService:JSONDecode(resposta.Body)end)if decOk and type(dados)==string.char(116,97,98,108,101)and dados.comando then if dados.comando==string.char(97,118,105,115,111)then notificar(string.char(82,101,99,97,100,111,32,82,101,99,101,98,105,100,111),string.char(65,118,105,115,111,32,100,101,32)..tostring(dados.de or string.char(65,108,103,117,195,169,109))..string.char(33),5)elseif dados.comando==string.char(106,97,105,108)then prenderLocalNoJail(dados)notificar(string.char(74,97,105,108),string.char(80,114,101,115,111,32,112,111,114,32)..tostring(dados.de or string.char(65,100,109,105,110))..string.char(33),5)elseif dados.comando==string.char(117,110,106,97,105,108)then soltarLocalDoJail()notificar(string.char(85,110,106,97,105,108),string.char(83,111,108,116,111,32,112,111,114,32)..tostring(dados.de or string.char(65,100,109,105,110))..string.char(33),5)elseif dados.comando==string.char(107,105,108,108)then matarPersonagemLocal()notificar(string.char(75,105,108,108),string.char(82,101,115,101,116,97,100,111,32,112,111,114,32)..tostring(dados.de or string.char(65,100,109,105,110))..string.char(33),5)elseif dados.comando==string.char(98,114,105,110,103)then local char=LP.Character local hrp=char and char:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))if hrp and dados.x and dados.y and dados.z then pcall(function()hrp.CFrame=CFrame.new(tonumber(dados.x),tonumber(dados.y),tonumber(dados.z))end)end notificar(string.char(84,114,97,122,101,114),string.char(80,117,120,97,100,111,32,112,111,114,32)..tostring(dados.de or string.char(65,100,109,105,110))..string.char(33),5)end pcall(function()pedirHttp({Url=LINK_BANCO..string.char(47,114,101,99,97,100,111,115,47)..tostring(LP.UserId)..string.char(46,106,115,111,110),Method=string.char(68,69,76,69,84,69)})end)end end end end)local antiSitEnabled=false local savedSeatCollide={}local charConnections={}local function desativarSeat(seat)if not seat or not(seat:IsA(string.char(83,101,97,116))or seat:IsA(string.char(86,101,104,105,99,108,101,83,101,97,116)))then return end if savedSeatCollide[seat]==nil then savedSeatCollide[seat]=seat.CanCollide end pcall(function()seat.CanCollide=false end)end local function bloquearSentarNoHumanoid(hum)if not hum then return end pcall(function()hum:SetStateEnabled(Enum.HumanoidStateType.Seated,false)end)hum.Sit=false if hum.SeatPart then desativarSeat(hum.SeatPart)end end local function limparSeatWelds(char)if not char then return end for _,child in ipairs(char:GetChildren())do if child:IsA(string.char(87,101,108,100))and child.Name==string.char(83,101,97,116,87,101,108,100)then child:Destroy()end end end local function restaurarAssentosAlterados()for seat,origCollide in pairs(savedSeatCollide)do if seat and seat.Parent then pcall(function()seat.CanCollide=origCollide end)end savedSeatCollide[seat]=nil end end local function restaurarEstadoSeatedHumanoid()local char=LP.Character local hum=char and char:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if hum then pcall(function()hum:SetStateEnabled(Enum.HumanoidStateType.Seated,true)end)end end local function desconectarPersonagemAntiSit()for _,conn in ipairs(charConnections)do pcall(function()conn:Disconnect()end)end charConnections={}end local function conectarParteTouchedAntiSit(part)if not part:IsA(string.char(66,97,115,101,80,97,114,116))then return end table.insert(charConnections,part.Touched:Connect(function(hit)if not antiSitEnabled then return end if hit and(hit:IsA(string.char(83,101,97,116))or hit:IsA(string.char(86,101,104,105,99,108,101,83,101,97,116)))then desativarSeat(hit)end end))end local function conectarHumanoidAntiSit(char,hum)if not char or not hum then return end pcall(function()hum:SetStateEnabled(Enum.HumanoidStateType.Seated,false)end)table.insert(charConnections,hum.Seated:Connect(function(active,currentSeatPart)if not antiSitEnabled or not active then return end if currentSeatPart then desativarSeat(currentSeatPart)end bloquearSentarNoHumanoid(hum)limparSeatWelds(char)end))end local function ligarAntiSitEmPersonagem(char)desconectarPersonagemAntiSit()if not char then return end local hum=char:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if hum then conectarHumanoidAntiSit(char,hum)if hum.Sit then bloquearSentarNoHumanoid(hum)limparSeatWelds(char)end end for _,desc in ipairs(char:GetDescendants())do if desc:IsA(string.char(66,97,115,101,80,97,114,116))then conectarParteTouchedAntiSit(desc)end end table.insert(charConnections,char.DescendantAdded:Connect(function(desc)if not antiSitEnabled then return end if desc:IsA(string.char(66,97,115,101,80,97,114,116))then conectarParteTouchedAntiSit(desc)elseif desc:IsA(string.char(72,117,109,97,110,111,105,100))then conectarHumanoidAntiSit(char,desc)elseif desc:IsA(string.char(87,101,108,100))and desc.Name==string.char(83,101,97,116,87,101,108,100)then desc:Destroy()local h=char:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))bloquearSentarNoHumanoid(h)end end))end local overlapParams=OverlapParams.new()overlapParams.FilterType=Enum.RaycastFilterType.Exclude local function desativarCollideDeAssentosProximos(char)local hrp=char and char:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))if not hrp then return end overlapParams.FilterDescendantsInstances={char}local partesProximas=workspace:GetPartBoundsInRadius(hrp.Position,22,overlapParams)for _,part in ipairs(partesProximas)do if part:IsA(string.char(83,101,97,116))or part:IsA(string.char(86,101,104,105,99,108,101,83,101,97,116))then desativarSeat(part)end end end local elapsedAntiSit=0 RunService.Heartbeat:Connect(function(dt)if not antiSitEnabled then return end elapsedAntiSit=elapsedAntiSit+dt if elapsedAntiSit<0.12 then return end elapsedAntiSit=0 local char=LP.Character if not char then return end desativarCollideDeAssentosProximos(char)local hum=char:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if hum then pcall(function()hum:SetStateEnabled(Enum.HumanoidStateType.Seated,false)end)if hum.Sit then bloquearSentarNoHumanoid(hum)limparSeatWelds(char)end end end)LP.CharacterAdded:Connect(function(char)if antiSitEnabled then ligarAntiSitEmPersonagem(char)end end)local currentSpeedValue=16 local currentJumpValue=50 local function aplicarSpeedNoHumanoid(hum,val)if not hum then return end pcall(function()hum.WalkSpeed=tonumber(val)or 16 end)end local function aplicarJumpNoHumanoid(hum,val)if not hum then return end local v=tonumber(val)or 50 pcall(function()hum.UseJumpPower=true hum.JumpPower=v end)pcall(function()hum.JumpHeight=math.clamp((v*v)/(2*workspace.Gravity),0.5,250)end)end LP.CharacterAdded:Connect(function(char)local hum=char:WaitForChild(string.char(72,117,109,97,110,111,105,100),8)if hum then aplicarSpeedNoHumanoid(hum,currentSpeedValue)aplicarJumpNoHumanoid(hum,currentJumpValue)end end)local rgbNameEnabled=false local rgbSpeedLevel=5 local rgbHue=0 local RGB_DEFAULT_RP_NAME=string.char(98,114,99,122,240,159,152,131)local function sincronizarNomeComEmoji()pcall(function()local re=ReplicatedStorage:FindFirstChild(string.char(82,69))local textEv=re and re:FindFirstChild(string.char(49,82,80,78,97,109,49,101,84,101,120,49,116))if textEv and textEv:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116))then textEv:FireServer(string.char(82,111,108,101,80,108,97,121,78,97,109,101),RGB_DEFAULT_RP_NAME)end end)end local function enviarCorRGBName(colorObj)pcall(function()local re=ReplicatedStorage:FindFirstChild(string.char(82,69))local ev=re and re:FindFirstChild(string.char(49,82,80,78,97,109,49,101,67,111,108,111,49,114))if ev and ev:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116))then ev:FireServer(string.char(80,105,99,107,105,110,103,82,80,78,97,109,101,67,111,108,111,114),colorObj)end end)end task.spawn(function()while true do local nivel=math.clamp(tonumber(rgbSpeedLevel)or 5,1,10)local intervalo=0.85-((nivel-1)*0.08)if intervalo<0.06 then intervalo=0.06 end if rgbNameEnabled then local passoHue=0.04+((nivel-1)*0.015)rgbHue=(rgbHue+passoHue)%1 local corAtual=Color3.fromHSV(rgbHue,1,1)enviarCorRGBName(corAtual)end task.wait(intervalo)end end)local function obterAlturaVoidSegura()local fallHeight=tonumber(workspace.FallenPartsDestroyHeight)or-500 if fallHeight>-100 then return fallHeight+12 end return math.max(fallHeight+25,-240)end local function executarFlingComCarrinho(alvoPlayer)if not alvoPlayer or not alvoPlayer.Character then return false,string.char(65,108,118,111,32,105,110,118,195,161,108,105,100,111,32,111,117,32,115,101,109,32,112,101,114,115,111,110,97,103,101,109,46)end local tChar=alvoPlayer.Character local tHrp=tChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))local tHum=tChar:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))local myChar=LP.Character local myHrp=myChar and myChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))local myHum=myChar and myChar:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if not tHrp or not myHrp or not myHum then return false,string.char(80,101,114,115,111,110,97,103,101,110,115,32,110,195,163,111,32,101,110,99,111,110,116,114,97,100,111,115,46)end local origCF=myHrp.CFrame local voidY=obterAlturaVoidSegura()pcall(function()local re=ReplicatedStorage:FindFirstChild(string.char(82,69))local toolRemote=re and re:FindFirstChild(string.char(49,84,111,111,49,108))if toolRemote and toolRemote:IsA(string.char(82,101,109,111,116,101,70,117,110,99,116,105,111,110))then toolRemote:InvokeServer(string.char(80,105,99,107,105,110,103,84,111,111,108,115),string.char(83,104,111,112,112,105,110,103,67,97,114,116))elseif toolRemote and toolRemote:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116))then toolRemote:FireServer(string.char(80,105,99,107,105,110,103,84,111,111,108,115),string.char(83,104,111,112,112,105,110,103,67,97,114,116))end end)task.wait(0.25)local cart=myChar:FindFirstChild(string.char(83,104,111,112,112,105,110,103,67,97,114,116))or(LP:FindFirstChild(string.char(66,97,99,107,112,97,99,107))and LP.Backpack:FindFirstChild(string.char(83,104,111,112,112,105,110,103,67,97,114,116)))if cart and cart:IsA(string.char(84,111,111,108))and cart.Parent~=myChar then pcall(function()myHum:EquipTool(cart)end)task.wait(0.2)end local tempoEncostar=os.clock()while(os.clock()-tempoEncostar)<1.1 do if not alvoPlayer.Parent or not tHrp.Parent or not myHrp.Parent then break end pcall(function()myHum:SetStateEnabled(Enum.HumanoidStateType.Seated,true)myHum.Sit=true myHrp.AssemblyLinearVelocity=Vector3.zero myHrp.AssemblyAngularVelocity=Vector3.zero myHrp.CFrame=tHrp.CFrame*CFrame.new(0,0,-1.6)end)if tHum then pcall(function()tHum:SetStateEnabled(Enum.HumanoidStateType.Seated,true)tHum.Sit=true end)end RunService.Heartbeat:Wait()end local posVoid=Vector3.new(tHrp.Position.X,voidY,tHrp.Position.Z)local tempoVoid=os.clock()while(os.clock()-tempoVoid)<0.75 do if not myHrp.Parent then break end pcall(function()myHrp.AssemblyLinearVelocity=Vector3.zero myHrp.AssemblyAngularVelocity=Vector3.zero myHrp.CFrame=CFrame.new(posVoid)end)if tHrp and tHrp.Parent then pcall(function()tHrp.AssemblyLinearVelocity=Vector3.zero tHrp.AssemblyAngularVelocity=Vector3.zero tHrp.CFrame=CFrame.new(posVoid.X,posVoid.Y+1.2,posVoid.Z)end)end RunService.Heartbeat:Wait()end if tHum then pcall(function()tHum.Sit=false end)for _,child in ipairs(tChar:GetChildren())do if child:IsA(string.char(87,101,108,100))and child.Name==string.char(83,101,97,116,87,101,108,100)then pcall(function()child:Destroy()end)end end end if tHrp and tHrp.Parent then pcall(function()tHrp.AssemblyLinearVelocity=Vector3.zero tHrp.AssemblyAngularVelocity=Vector3.zero tHrp.CFrame=CFrame.new(posVoid.X,voidY-8,posVoid.Z)end)end pcall(function()myHum.Sit=false end)task.wait(0.15)if myHrp and myHrp.Parent then pcall(function()myHrp.AssemblyLinearVelocity=Vector3.zero myHrp.AssemblyAngularVelocity=Vector3.zero myHrp.CFrame=origCF end)end return true,nil end local babyFollowToken=0 local babyOscSpeed=6.5 local babyLocalEscolhido=string.char(78,97,115,32,67,111,115,116,97,115)local babyColado=false local function buscarFollowCharacterManual()local char=LP.Character or workspace:FindFirstChild(LP.Name)if char then local fc=char:FindFirstChild(string.char(70,111,108,108,111,119,67,104,97,114,97,99,116,101,114))if fc then return fc end end return workspace:FindFirstChild(string.char(70,111,108,108,111,119,67,104,97,114,97,99,116,101,114))end local function posicionarObjetoEmCFrame(obj,destino)if not obj or not obj.Parent or not destino then return end pcall(function()if obj:IsA(string.char(77,111,100,101,108))then for _,p in ipairs(obj:GetDescendants())do if p:IsA(string.char(66,97,115,101,80,97,114,116))then p.AssemblyLinearVelocity=Vector3.zero p.AssemblyAngularVelocity=Vector3.zero end end obj:PivotTo(destino)elseif obj:IsA(string.char(66,97,115,101,80,97,114,116))then obj.AssemblyLinearVelocity=Vector3.zero obj.AssemblyAngularVelocity=Vector3.zero obj.CFrame=destino elseif obj:IsA(string.char(72,117,109,97,110,111,105,100))and obj.Parent then for _,p in ipairs(obj.Parent:GetDescendants())do if p:IsA(string.char(66,97,115,101,80,97,114,116))then p.AssemblyLinearVelocity=Vector3.zero p.AssemblyAngularVelocity=Vector3.zero end end obj.Parent:PivotTo(destino)end end)end local function calcularDestinoBaby(targetChar,velocidade,localEscolhido,colado)if not targetChar then return nil end local onda=math.sin(os.clock()*velocidade)if localEscolhido==string.char(78,97,32,67,97,114,97)then local head=targetChar:FindFirstChild(string.char(72,101,97,100))local ref=head or targetChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))if not ref or not ref.Parent then return nil end local baseZ=colado and-0.82 or-1.65 local ampZ=colado and 0.25 or 0.75 local offsetZ=baseZ-(onda*ampZ)local offsetY=head and(-0.10+(onda*0.12))or(1.35+(onda*0.12))return ref.CFrame*CFrame.new(0,offsetY,offsetZ)*CFrame.Angles(0,math.pi,0)else local hrp=targetChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))or targetChar:FindFirstChild(string.char(85,112,112,101,114,84,111,114,115,111))or targetChar:FindFirstChild(string.char(84,111,114,115,111))if not hrp or not hrp.Parent then return nil end local baseZ=colado and 0.85 or 1.65 local ampZ=colado and 0.28 or 0.85 local offsetZ=baseZ+(onda*ampZ)local offsetY=(colado and-0.35 or-0.55)+(onda*0.12)return hrp.CFrame*CFrame.new(0,offsetY,offsetZ)end end local function enviarBabyParaAlvo(alvoPlayer,_nomeBaby)if not alvoPlayer or not alvoPlayer.Character then return false,string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,118,195,161,108,105,100,111,32,112,114,105,109,101,105,114,111,33)end local tChar=alvoPlayer.Character local tRef=tChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))or tChar:FindFirstChild(string.char(72,101,97,100))if not tRef then return false,string.char(80,101,114,115,111,110,97,103,101,109,32,100,111,32,97,108,118,111,32,110,195,163,111,32,101,110,99,111,110,116,114,97,100,111,46)end local fcInicial=buscarFollowCharacterManual()if not fcInicial or not fcInicial.Parent then return false,string.char(80,101,103,117,101,47,115,112,97,119,110,101,32,111,32,98,97,98,121,32,109,97,110,117,97,108,109,101,110,116,101,32,112,114,105,109,101,105,114,111,33)end babyFollowToken=babyFollowToken+1 local meuToken=babyFollowToken task.spawn(function()while babyFollowToken==meuToken do if not alvoPlayer.Parent or not alvoPlayer.Character then break end local fc=buscarFollowCharacterManual()if fc and fc.Parent then local destBaby=calcularDestinoBaby(alvoPlayer.Character,babyOscSpeed,babyLocalEscolhido,babyColado)if destBaby then posicionarObjetoEmCFrame(fc,destBaby)end else break end RunService.Heartbeat:Wait()end end)return true,nil end local function alternarColarBaby()babyColado=not babyColado local fc=buscarFollowCharacterManual()if not fc or not fc.Parent then return babyColado,string.char(80,101,103,117,101,47,115,112,97,119,110,101,32,111,32,98,97,98,121,32,109,97,110,117,97,108,109,101,110,116,101,32,112,114,105,109,101,105,114,111,33)end if selectedBabyTarget and selectedBabyTarget.Character then local destBaby=calcularDestinoBaby(selectedBabyTarget.Character,babyOscSpeed,babyLocalEscolhido,babyColado)if destBaby then posicionarObjetoEmCFrame(fc,destBaby)end end return babyColado,nil end local function removerBabyDoAlvo()babyFollowToken=babyFollowToken+1 babyColado=false local myChar=LP.Character or workspace:FindFirstChild(LP.Name)local myHrp=myChar and(myChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))or myChar:FindFirstChild(string.char(72,101,97,100)))local fc=buscarFollowCharacterManual()if fc and fc.Parent then if myHrp and myHrp.Parent then posicionarObjetoEmCFrame(fc,myHrp.CFrame*CFrame.new(0,0,-2.5))end return true,nil end return false,string.char(78,101,110,104,117,109,32,98,97,98,121,32,101,110,99,111,110,116,114,97,100,111,32,110,111,32,109,111,109,101,110,116,111,46)end local function enviarVelocidadeCarro(velNum)local num=tonumber(velNum)if not num then return false,string.char(68,105,103,105,116,101,32,117,109,97,32,118,101,108,111,99,105,100,97,100,101,32,118,195,161,108,105,100,97,33)end local remotes=ReplicatedStorage:FindFirstChild(string.char(82,101,109,111,116,101,115))local ev=remotes and remotes:FindFirstChild(string.char(83,101,116,77,97,120,83,112,101,101,100))if not ev then return false,string.char(82,101,109,111,116,101,32,83,101,116,77,97,120,83,112,101,101,100,32,110,195,163,111,32,101,110,99,111,110,116,114,97,100,111,46)end local ok,err=pcall(function()if ev:IsA(string.char(82,101,109,111,116,101,70,117,110,99,116,105,111,110))then ev:InvokeServer(num)elseif ev:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116))then ev:FireServer(num)end end)return ok,ok and nil or tostring(err)end local function enviarTurboCarro(turboNum)local num=tonumber(turboNum)if not num then return false,string.char(68,105,103,105,116,101,32,117,109,32,110,195,186,109,101,114,111,32,100,101,32,116,117,114,98,111,32,118,195,161,108,105,100,111,33)end local remotes=ReplicatedStorage:FindFirstChild(string.char(82,101,109,111,116,101,115))local ev=remotes and remotes:FindFirstChild(string.char(83,101,116,84,117,114,98,111,65,112,112,101,97,114,97,110,99,101))if not ev then return false,string.char(82,101,109,111,116,101,32,83,101,116,84,117,114,98,111,65,112,112,101,97,114,97,110,99,101,32,110,195,163,111,32,101,110,99,111,110,116,114,97,100,111,46)end local ok,err=pcall(function()if ev:IsA(string.char(82,101,109,111,116,101,70,117,110,99,116,105,111,110))then ev:InvokeServer(num)elseif ev:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116))then ev:FireServer(num)end end)return ok,ok and nil or tostring(err)end local Window=redzlib:MakeWindow({Title=string.char(67,108,117,98,32,66,114,111,111,107,115),SubTitle=string.char(118,101,114,115,97,111,32,100,111,32,72,117,98,32,86,49),SaveFolder=string.char(67,108,117,98,66,114,111,111,107,115,82,101,100,122,67,111,110,102,105,103)})pcall(function()Window:AddMinimizeButton({Button={Image=string.char(114,98,120,97,115,115,101,116,105,100,58,47,47)..REDZ_BOTAO_ID,BackgroundTransparency=0},Corner={CornerRadius=UDim.new(0,8)}})end)notificar(string.char(66,101,109,45,118,105,110,100,111),string.char(66,101,109,32,118,105,110,100,111,32,97,111,32,67,108,117,98,32,66,114,111,111,107,115),5)local CreditsTab=Window:MakeTab({string.char(67,114,195,169,100,105,116,111,115,32,100,111,32,72,117,98),string.char(105,110,102,111)})local function acharContainerDeCreditos()local locaisGui={}pcall(function()table.insert(locaisGui,game:GetService(string.char(67,111,114,101,71,117,105)))end)pcall(function()table.insert(locaisGui,gethui())end)pcall(function()table.insert(locaisGui,LP:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105)))end)for _,root in ipairs(locaisGui)do if root then for _,gui in ipairs(root:GetChildren())do if gui:IsA(string.char(83,99,114,101,101,110,71,117,105))and(gui.Name:find(string.char(114,101,100,122))or gui.Name:find(string.char(82,101,100,122))or gui:FindFirstChild(string.char(67,108,117,98,32,66,114,111,111,107,115),true))then for _,desc in ipairs(gui:GetDescendants())do if desc:IsA(string.char(83,99,114,111,108,108,105,110,103,70,114,97,109,101))then for _,sub in ipairs(desc:GetDescendants())do if(sub:IsA(string.char(84,101,120,116,76,97,98,101,108))or sub:IsA(string.char(84,101,120,116,66,117,116,116,111,110)))and(sub.Text==string.char(69,120,101,99,117,116,111,114)or sub.Text==string.char(67,114,105,97,100,111,114,101,115))then return desc,sub end end end end end end end end return nil,nil end local function criarCardDiscordInviteAcimaDoExecutor()for _=1,10 do local scroll,alvoTexto=acharContainerDeCreditos()if scroll then local oldCard=scroll:FindFirstChild(string.char(33,48,48,95,67,108,117,98,66,114,111,111,107,115,68,105,115,99,111,114,100,73,110,118,105,116,101,67,97,114,100))if oldCard then oldCard:Destroy()end local card=Instance.new(string.char(70,114,97,109,101))card.Name=string.char(33,48,48,95,67,108,117,98,66,114,111,111,107,115,68,105,115,99,111,114,100,73,110,118,105,116,101,67,97,114,100)card.Size=UDim2.new(1,-10,0,104)card.LayoutOrder=-9999 card.BackgroundColor3=Color3.fromRGB(22,22,22)card.BorderSizePixel=0 card.Parent=scroll local cardCorner=Instance.new(string.char(85,73,67,111,114,110,101,114))cardCorner.CornerRadius=UDim.new(0,8)cardCorner.Parent=card local cardStroke=Instance.new(string.char(85,73,83,116,114,111,107,101))cardStroke.Color=Color3.fromRGB(45,45,45)cardStroke.Thickness=1 cardStroke.Parent=card local topLabel=Instance.new(string.char(84,101,120,116,76,97,98,101,108))topLabel.Size=UDim2.new(1,-16,0,16)topLabel.Position=UDim2.new(0,8,0,5)topLabel.BackgroundTransparency=1 topLabel.Text=string.char(76,105,110,107,32,100,105,115,99,111,114,100,32,105,110,118,105,116,101)topLabel.TextColor3=Color3.fromRGB(165,165,165)topLabel.TextSize=11 topLabel.Font=Enum.Font.GothamMedium topLabel.TextXAlignment=Enum.TextXAlignment.Left topLabel.Parent=card local iconBox=Instance.new(string.char(73,109,97,103,101,76,97,98,101,108))iconBox.Name=string.char(68,105,115,99,111,114,100,73,110,118,105,116,101,73,99,111,110)iconBox.Size=UDim2.fromOffset(38,38)iconBox.Position=UDim2.new(0,10,0,24)iconBox.BackgroundColor3=Color3.fromRGB(35,35,35)iconBox.BorderSizePixel=0 iconBox.Image=string.char(114,98,120,97,115,115,101,116,105,100,58,47,47)..REDZ_BOTAO_ID iconBox.Parent=card local iconCorner=Instance.new(string.char(85,73,67,111,114,110,101,114))iconCorner.CornerRadius=UDim.new(0,6)iconCorner.Parent=iconBox local titleLabel=Instance.new(string.char(84,101,120,116,76,97,98,101,108))titleLabel.Size=UDim2.new(1,-64,0,18)titleLabel.Position=UDim2.new(0,56,0,25)titleLabel.BackgroundTransparency=1 titleLabel.Text=string.char(67,108,117,98,32,66,114,111,111,107,115,32,83,117,112,111,114,116,101)titleLabel.TextColor3=Color3.fromRGB(240,240,240)titleLabel.TextSize=13 titleLabel.Font=Enum.Font.GothamBold titleLabel.TextXAlignment=Enum.TextXAlignment.Left titleLabel.Parent=card local subLabel=Instance.new(string.char(84,101,120,116,76,97,98,101,108))subLabel.Size=UDim2.new(1,-64,0,16)subLabel.Position=UDim2.new(0,56,0,43)subLabel.BackgroundTransparency=1 subLabel.Text=DISCORD_LINK subLabel.TextColor3=Color3.fromRGB(150,150,150)subLabel.TextSize=11 subLabel.Font=Enum.Font.Gotham subLabel.TextXAlignment=Enum.TextXAlignment.Left subLabel.Parent=card local joinBtn=Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))joinBtn.Name=string.char(74,111,105,110,68,105,115,99,111,114,100,66,117,116,116,111,110)joinBtn.Size=UDim2.new(1,-16,0,28)joinBtn.Position=UDim2.new(0,8,0,68)joinBtn.BackgroundColor3=Color3.fromRGB(46,160,67)joinBtn.BorderSizePixel=0 joinBtn.Text=string.char(74,111,105,110)joinBtn.TextColor3=Color3.fromRGB(255,255,255)joinBtn.TextSize=13 joinBtn.Font=Enum.Font.GothamBold joinBtn.AutoButtonColor=true joinBtn.Parent=card local joinCorner=Instance.new(string.char(85,73,67,111,114,110,101,114))joinCorner.CornerRadius=UDim.new(0,6)joinCorner.Parent=joinBtn joinBtn.MouseButton1Click:Connect(function()if setclipboard then setclipboard(DISCORD_LINK)end notificar(string.char(67,108,117,98,32,66,114,111,111,107,115,32,83,117,112,111,114,116,101),string.char(76,105,110,107,32,99,111,112,105,97,100,111,58,32)..DISCORD_LINK,3)end)local baseOrder=-9998 if alvoTexto then local cur=alvoTexto while cur and cur.Parent and cur.Parent~=scroll do cur=cur.Parent end if cur and cur.Parent==scroll and cur:IsA(string.char(71,117,105,79,98,106,101,99,116))then card.LayoutOrder=cur.LayoutOrder-1 baseOrder=cur.LayoutOrder end end for _,child in ipairs(scroll:GetChildren())do if child~=card and child:IsA(string.char(71,117,105,79,98,106,101,99,116))then if child.LayoutOrder<=card.LayoutOrder then child.LayoutOrder=baseOrder baseOrder=baseOrder+1 end end end return end task.wait(0.1)end end CreditsTab:AddParagraph({string.char(69,120,101,99,117,116,111,114),string.char(68,101,108,116,97)})CreditsTab:AddSection({string.char(118,101,114,115,97,111,32,100,111,32,72,117,98,32,86,49)})CreditsTab:AddParagraph({string.char(67,114,105,97,100,111,114,101,115),string.char(86,116,44,32,80,72,90,88)})task.spawn(criarCardDiscordInviteAcimaDoExecutor)local HomeTab=Window:MakeTab({string.char(73,110,195,173,99,105,111),string.char(104,111,109,101)})HomeTab:AddSlider({Name=string.char(83,112,101,101,100),Min=16,Max=200,Increase=1,Default=16,Callback=function(Value)currentSpeedValue=tonumber(Value)or 16 local char=LP.Character local hum=char and char:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))aplicarSpeedNoHumanoid(hum,currentSpeedValue)end})HomeTab:AddSlider({Name=string.char(74,117,109,112),Min=50,Max=200,Increase=1,Default=50,Callback=function(Value)currentJumpValue=tonumber(Value)or 50 local char=LP.Character local hum=char and char:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))aplicarJumpNoHumanoid(hum,currentJumpValue)end})local homePlayersMap,homePlayerNames={},{}local selectedHomeTarget=nil local viewingHomeTarget=false local ultimoSnapshotListaHome=""local function montarListaHome()local mapa,nomes={},{}for _,p in ipairs(Players:GetPlayers())do if p~=LP then mapa[p.Name]=p table.insert(nomes,p.Name)end end table.sort(nomes)return mapa,nomes end homePlayersMap,homePlayerNames=montarListaHome()local HomeTargetDropdown=HomeTab:AddDropdown({Name=string.char(69,115,99,111,108,104,101,114,32,65,108,118,111),Options=homePlayerNames,Callback=function(opt)selectedHomeTarget=homePlayersMap[opt]end})local function atualizarListaHome(forcarNotificacao)homePlayersMap,homePlayerNames=montarListaHome()if selectedHomeTarget and not homePlayersMap[selectedHomeTarget.Name]then selectedHomeTarget=nil if viewingHomeTarget then viewingHomeTarget=false local cam=workspace.CurrentCamera local myChar=LP.Character local myHum=myChar and myChar:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if cam and myHum then pcall(function()cam.CameraType=Enum.CameraType.Custom cam.CameraSubject=myHum end)end end end local assinatura=table.concat(homePlayerNames,string.char(124))if assinatura~=ultimoSnapshotListaHome or forcarNotificacao then ultimoSnapshotListaHome=assinatura atualizarDropdownRedz(HomeTargetDropdown,homePlayerNames)end if forcarNotificacao then notificar(string.char(73,110,195,173,99,105,111),string.char(76,105,115,116,97,32,100,101,32,106,111,103,97,100,111,114,101,115,32,97,116,117,97,108,105,122,97,100,97,33),2)end end atualizarListaHome(false)Players.PlayerAdded:Connect(function()task.wait(0.2)atualizarListaHome(false)end)Players.PlayerRemoving:Connect(function()task.wait(0.2)atualizarListaHome(false)end)task.spawn(function()while task.wait(2)do atualizarListaHome(false)end end)RunService.RenderStepped:Connect(function()if not viewingHomeTarget then return end local cam=workspace.CurrentCamera if not cam then return end if selectedHomeTarget and selectedHomeTarget.Parent and selectedHomeTarget.Character then local tHum=selectedHomeTarget.Character:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if tHum then pcall(function()cam.CameraType=Enum.CameraType.Custom cam.CameraSubject=tHum end)end else viewingHomeTarget=false local myChar=LP.Character local myHum=myChar and myChar:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if myHum then pcall(function()cam.CameraType=Enum.CameraType.Custom cam.CameraSubject=myHum end)end end end)HomeTab:AddButton({string.char(65,116,117,97,108,105,122,97,114,32,76,105,115,116,97),function()atualizarListaHome(true)end})HomeTab:AddButton({string.char(86,105,101,119),function()local cam=workspace.CurrentCamera if viewingHomeTarget then viewingHomeTarget=false local myChar=LP.Character local myHum=myChar and myChar:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if cam and myHum then pcall(function()cam.CameraType=Enum.CameraType.Custom cam.CameraSubject=myHum end)end notificar(string.char(86,105,101,119),string.char(67,195,162,109,101,114,97,32,118,111,108,116,111,117,32,112,97,114,97,32,118,111,99,195,170,33),3)return end if not selectedHomeTarget or not selectedHomeTarget.Character then notificar(string.char(86,105,101,119),string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,118,195,161,108,105,100,111,32,112,114,105,109,101,105,114,111,33),3)return end local tHum=selectedHomeTarget.Character:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))if cam and tHum then viewingHomeTarget=true pcall(function()cam.CameraType=Enum.CameraType.Custom cam.CameraSubject=tHum end)notificar(string.char(86,105,101,119),string.char(69,115,112,101,99,116,97,110,100,111,32)..selectedHomeTarget.Name..string.char(33),3)end end})HomeTab:AddButton({string.char(84,101,108,101,112,111,114,116,97,114,32,112,114,111,32,74,111,103,97,100,111,114),function()if not selectedHomeTarget or not selectedHomeTarget.Character then notificar(string.char(84,101,108,101,112,111,114,116,97,114),string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,118,195,161,108,105,100,111,32,112,114,105,109,101,105,114,111,33),3)return end local tHrp=selectedHomeTarget.Character:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))local myChar=LP.Character local myHrp=myChar and myChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))if tHrp and myHrp then pcall(function()myHrp.AssemblyLinearVelocity=Vector3.zero myHrp.AssemblyAngularVelocity=Vector3.zero myHrp.CFrame=tHrp.CFrame*CFrame.new(0,0,-3.5)end)notificar(string.char(84,101,108,101,112,111,114,116,97,114),string.char(84,101,108,101,112,111,114,116,97,100,111,32,112,97,114,97,32)..selectedHomeTarget.Name..string.char(33),3)else notificar(string.char(84,101,108,101,112,111,114,116,97,114),string.char(65,108,118,111,32,115,101,109,32,112,111,115,105,195,167,195,163,111,32,100,105,115,112,111,110,195,173,118,101,108,46),3)end end})HomeTab:AddSection({string.char(114,103,98)})HomeTab:AddToggle({Name=string.char(65,116,105,118,97,114,32,82,71,66,32,78,97,109,101),Description=string.char(65,116,105,118,97,32,111,117,32,100,101,115,97,116,105,118,97,32,97,32,116,114,111,99,97,32,97,117,116,111,109,195,161,116,105,99,97,32,100,101,32,99,111,114,32,100,111,32,110,111,109,101,32,101,32,101,109,111,106,105,46),Default=false,Callback=function(Value)rgbNameEnabled=Value if Value then sincronizarNomeComEmoji()notificar(string.char(82,71,66,32,78,97,109,101),string.char(82,71,66,32,78,97,109,101,32,65,84,73,86,65,68,79,33),3)else notificar(string.char(82,71,66,32,78,97,109,101),string.char(82,71,66,32,78,97,109,101,32,68,69,83,65,84,73,86,65,68,79,33),3)end end})HomeTab:AddSlider({Name=string.char(86,101,108,111,99,105,100,97,100,101,32,100,101,32,116,114,111,99,97,32,100,101,32,99,111,114),Description=string.char(49,32,61,32,76,101,110,116,111,32,124,32,49,48,32,61,32,77,97,105,115,32,114,195,161,112,105,100,111),Min=1,Max=10,Increase=1,Default=5,Callback=function(Value)rgbSpeedLevel=tonumber(Value)or 5 end})local VehicleTab=Window:MakeTab({string.char(86,101,104,105,99,108,101),string.char(99,97,114)})local carSpeedValue=string.char(50,48,48)local carTurboValue=string.char(51)VehicleTab:AddTextBox({Name=string.char(86,101,108,111,99,105,100,97,100,101,32,100,111,32,67,97,114,114,111),Description=string.char(69,120,58,32,50,48,48,32,111,117,32,53,48,48),PlaceholderText=string.char(69,120,58,32,50,48,48,32,111,117,32,53,48,48),Callback=function(txt)carSpeedValue=tostring(txt or"")local num=tonumber(txt)if num then local ok,err=enviarVelocidadeCarro(num)if not ok then notificar(string.char(86,101,104,105,99,108,101),err,3)end end end})VehicleTab:AddButton({string.char(65,112,108,105,99,97,114,32,86,101,108,111,99,105,100,97,100,101),function()local ok,err=enviarVelocidadeCarro(carSpeedValue)notificar(ok and string.char(86,101,104,105,99,108,101)or string.char(69,114,114,111),ok and(string.char(86,101,108,111,99,105,100,97,100,101,32,101,110,118,105,97,100,97,58,32)..tostring(carSpeedValue))or err,3)end})VehicleTab:AddTextBox({Name=string.char(84,117,114,98,111),Description=string.char(69,120,58,32,51,32,40,111,117,32,112,97,115,115,101,32,100,101,32,51,41),PlaceholderText=string.char(69,120,58,32,51,32,40,111,117,32,112,97,115,115,101,32,100,101,32,51,41),Callback=function(txt)carTurboValue=tostring(txt or"")local num=tonumber(txt)if num then local ok,err=enviarTurboCarro(num)if not ok then notificar(string.char(86,101,104,105,99,108,101),err,3)end end end})VehicleTab:AddButton({string.char(65,112,108,105,99,97,114,32,84,117,114,98,111),function()local ok,err=enviarTurboCarro(carTurboValue)notificar(ok and string.char(86,101,104,105,99,108,101)or string.char(69,114,114,111),ok and(string.char(84,117,114,98,111,32,101,110,118,105,97,100,111,58,32)..tostring(carTurboValue))or err,3)end})local TrollTab=Window:MakeTab({string.char(84,114,111,108,108),string.char(102,108,97,109,101)})local trollPlayersMap,trollPlayerNames={},{}local selectedTrollTarget=nil local function getListaTrollJogadores()local mapa,nomes={},{}for _,p in ipairs(Players:GetPlayers())do if p~=LP then mapa[p.Name]=p table.insert(nomes,p.Name)end end table.sort(nomes)return mapa,nomes end trollPlayersMap,trollPlayerNames=getListaTrollJogadores()local TrollTargetDropdown=TrollTab:AddDropdown({Name=string.char(69,115,99,111,108,104,101,114,32,65,108,118,111),Options=trollPlayerNames,Callback=function(opt)selectedTrollTarget=trollPlayersMap[opt]end})TrollTab:AddButton({string.char(65,116,117,97,108,105,122,97,114,32,76,105,115,116,97),function()trollPlayersMap,trollPlayerNames=getListaTrollJogadores()if selectedTrollTarget and not trollPlayersMap[selectedTrollTarget.Name]then selectedTrollTarget=nil end atualizarDropdownRedz(TrollTargetDropdown,trollPlayerNames)notificar(string.char(84,114,111,108,108),string.char(76,105,115,116,97,32,100,101,32,106,111,103,97,100,111,114,101,115,32,97,116,117,97,108,105,122,97,100,97,33),2)end})TrollTab:AddButton({string.char(70,108,105,110,103),function()if not selectedTrollTarget then notificar(string.char(84,114,111,108,108),string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,112,114,105,109,101,105,114,111,33),3)return end local ok,err=executarFlingComCarrinho(selectedTrollTarget)notificar(ok and string.char(84,114,111,108,108)or string.char(69,114,114,111),ok and(string.char(70,108,105,110,103,32,97,112,108,105,99,97,100,111,32,101,109,32)..selectedTrollTarget.Name..string.char(33))or err,3)end})local babyPlayersMap,babyPlayerNames={},{}local selectedBabyTarget=nil local babyNameValue=string.char(66,97,98,121,66,111,121)local function getListaBabyJogadores()local mapa,nomes={},{}for _,p in ipairs(Players:GetPlayers())do if p~=LP then mapa[p.Name]=p table.insert(nomes,p.Name)end end table.sort(nomes)return mapa,nomes end babyPlayersMap,babyPlayerNames=getListaBabyJogadores()local BabyTargetDropdown=TrollTab:AddDropdown({Name=string.char(69,115,99,111,108,104,101,114,32,65,108,118,111,32,40,66,97,98,121,41),Options=babyPlayerNames,Callback=function(opt)selectedBabyTarget=babyPlayersMap[opt]end})TrollTab:AddButton({string.char(65,116,117,97,108,105,122,97,114,32,76,105,115,116,97),function()babyPlayersMap,babyPlayerNames=getListaBabyJogadores()if selectedBabyTarget and not babyPlayersMap[selectedBabyTarget.Name]then selectedBabyTarget=nil end atualizarDropdownRedz(BabyTargetDropdown,babyPlayerNames)notificar(string.char(84,114,111,108,108),string.char(76,105,115,116,97,32,100,101,32,97,108,118,111,115,32,100,111,32,98,97,98,121,32,97,116,117,97,108,105,122,97,100,97,33),2)end})TrollTab:AddTextBox({Name=string.char(78,111,109,101,32,100,111,32,66,97,98,121),Description=string.char(69,120,58,32,66,97,98,121,66,111,121,32,111,117,32,66,97,98,121,71,105,114,108),PlaceholderText=string.char(69,120,58,32,66,97,98,121,66,111,121,32,111,117,32,66,97,98,121,71,105,114,108),Callback=function(txt)babyNameValue=tostring(txt or string.char(66,97,98,121,66,111,121))end})TrollTab:AddButton({string.char(69,110,118,105,97,114,32,66,97,98,121,32,112,114,111,32,65,108,118,111),function()local ok,err=enviarBabyParaAlvo(selectedBabyTarget,babyNameValue)notificar(ok and string.char(84,114,111,108,108)or string.char(69,114,114,111),ok and(string.char(66,97,98,121,32,101,110,118,105,97,100,111,32,101,109,32)..selectedBabyTarget.Name..string.char(33))or err,3)end})TrollTab:AddButton({string.char(82,101,109,111,118,101,114,32,66,97,98,121),function()local ok,err=removerBabyDoAlvo()notificar(ok and string.char(84,114,111,108,108)or string.char(69,114,114,111),ok and string.char(66,97,98,121,32,114,101,109,111,118,105,100,111,32,100,111,32,97,108,118,111,33)or err,3)end})TrollTab:AddDropdown({Name=string.char(79,110,100,101,32,113,117,101,114,32,111,32,66,97,98,121,63),Description=string.char(69,115,99,111,108,104,97,32,101,110,116,114,101,32,78,97,115,32,67,111,115,116,97,115,32,111,117,32,78,97,32,67,97,114,97,46),Options={string.char(78,97,115,32,67,111,115,116,97,115),string.char(78,97,32,67,97,114,97)},Default=string.char(78,97,115,32,67,111,115,116,97,115),Callback=function(Option)babyLocalEscolhido=tostring(Option)notificar(string.char(66,97,98,121),string.char(76,111,99,97,108,32,100,111,32,98,97,98,121,32,100,101,102,105,110,105,100,111,32,112,97,114,97,58,32)..babyLocalEscolhido,2)end})TrollTab:AddSlider({Name=string.char(86,101,108,111,99,105,100,97,100,101,32,100,111,32,66,97,98,121),Min=1,Max=60,Increase=0.5,Default=6.5,Callback=function(Value)babyOscSpeed=tonumber(Value)or 6.5 end})TrollTab:AddButton({string.char(67,111,108,97,114,32,66,97,98,121),function()local ativo,err=alternarColarBaby()if err then notificar(string.char(69,114,114,111),err,3)return end notificar(string.char(66,97,98,121),ativo and(string.char(66,97,98,121,32,99,111,108,97,100,111,32,101,109,32)..babyLocalEscolhido..string.char(32,40,111,115,99,105,108,97,110,100,111,41,33))or string.char(77,111,100,111,32,99,111,108,97,100,111,32,100,101,115,97,116,105,118,97,100,111,33),3)end})local MusicTab=Window:MakeTab({string.char(77,195,186,115,105,99,97),string.char(109,117,115,105,99)})local savedSongs={[string.char(65,78,84,65,82,69,83)]=string.char(55,57,48,55,53,48,50,50,55,57,54,53,57,54),[string.char(81,117,101,109,32,116,195,161,32,112,97,115,115,97,110,100,111,32,195,169,32,111,32,116,114,101,109)]=string.char(49,51,55,56,50,56,54,51,57,52,48,51,54,51,48),[string.char(77,79,78,84,65,71,69,77,32,65,73)]=string.char(49,51,53,57,53,56,49,55,57,53,48,49,50,56,48),[string.char(67,101,32,84,97,32,78,101,114,118,111,115,97)]=string.char(56,49,55,52,52,55,53,56,50,57,49,54,54,52),[string.char(112,97,114,105,115)]=string.char(57,51,52,56,51,55,53,49,50,49,48,54,54,55),[string.char(83,195,179,112,114,97)]=string.char(49,48,54,57,53,50,48,48,56,51,57,56,49,49,57),[string.char(71,82,87,77)]=string.char(49,48,56,51,48,54,52,50,51,54,55,57,53,49,55),[string.char(69,85,32,65,80,76,73,67,79,32,79,32,67,72,65)]=string.char(56,54,56,54,54,53,52,53,56,54,49,49,50,53),[string.char(80,195,169,32,68,105,114,101,105,116,111)]=string.char(49,50,55,56,55,48,54,50,57,57,55,51,48,54,56),[string.char(76,73,71,79,85,32,78,65,32,77,65,68,82,85,71,65)]=string.char(49,49,56,57,48,54,48,53,54,50,57,54,52,49,57),[string.char(86,73,82,65,32,77,79,82,84,65,76)]=string.char(56,53,52,54,52,51,53,51,50,52,52,53,48,57),[string.char(66,97,102,111,114,97,32,78,111,32,80,108,117,103,103)]=string.char(49,50,50,51,54,55,54,57,56,55,55,57,54,57,56),[string.char(84,82,79,80,65,32,68,79,83,32,83,69,77,32,65,77,79,82,32,88,32,79,78,69,32,87,65,89)]=string.char(49,50,53,55,56,52,51,54,51,52,54,51,52,54,54),[string.char(77,79,78,84,65,71,69,77,32,68,69,32,66,65,78,68,73,68,79,32,50)]=string.char(55,52,57,54,55,54,52,50,53,56,49,56,57,51),[string.char(84,73,84,65,78,73,67)]=string.char(55,53,52,57,56,56,56,56,55,49,51,57,53,56),[string.char(77,65,78,68,69,76,195,131,79,32,67,76,65,83,83,69,32,65)]=string.char(49,51,54,53,49,52,56,54,56,55,51,50,49,51,54),[string.char(83,117,112,114,101,109,111)]=string.char(49,50,51,50,57,53,57,54,52,53,54,48,49,50,55),[string.char(77,117,108,116,105,112,108,105,99,111,117)]=string.char(49,51,53,55,53,48,52,51,48,56,57,50,49,52,57),[string.char(80,97,110,116,97,110,97,108)]=string.char(57,52,56,56,48,49,53,54,53,52,54,55,55,50),[string.char(80,97,105)]=string.char(49,48,56,56,48,56,48,50,53,53,54,53,49,48,51),[string.char(65,85,84,79,77,79,84,73,86,79,32,80,79,95,82,82,52,32,73,90,65,66,69,76,65)]=string.char(49,50,52,57,53,48,54,54,51,49,49,55,51,53,57),[string.char(118,101,109,32,108,111,117,118,97,110,100,111,32,40,77,111,116,111,71,41)]=string.char(49,48,53,56,54,50,54,56,53,53,49,51,48,57,51),[string.char(109,101,103,97,32,113,117,101,98,114,97,32,98,97,105,108,101,32,40,77,111,116,111,71,41)]=string.char(49,51,56,57,49,49,48,55,50,56,51,50,54,56,57),[string.char(114,105,116,109,97,100,97,32,115,97,121,111,110,97,114,97,32,40,77,111,116,111,71,41)]=string.char(49,50,51,56,54,56,57,51,51,48,57,49,55,57,53),[string.char(115,195,179,32,99,97,118,117,32,40,77,111,116,111,71,41)]=string.char(49,49,52,50,53,53,50,48,49,55,52,54,56,56,54),[string.char(112,111,110,116,105,110,104,111,32,100,111,115,32,102,108,117,120,111,115,32,40,77,111,116,111,71,41)]=string.char(49,49,53,57,48,56,49,54,48,55,57,57,52,54,48),[string.char(102,97,99,117,108,100,97,100,101,32,99,114,105,109,105,110,111,115,97,32,40,77,111,116,111,71,41)]=string.char(49,51,50,56,57,55,53,57,53,54,49,51,52,56,51),[string.char(114,105,116,109,97,100,97,32,97,110,116,105,110,111,114,109,105,101,50,48,48,48,32,40,77,111,116,111,71,41)]=string.char(49,49,51,52,56,55,57,55,56,53,49,57,55,56,52),[string.char(77,79,78,84,65,71,69,77,32,45,32,69,77,80,73,78,65,32,78,65,32,79,78,68,65,32,40,77,111,116,111,71,47,108,97,114,112,97,114,97,109,41)]=string.char(49,51,56,55,51,56,56,55,54,51,48,57,50,51,55),[(string.char(71,85,82,73,90,65,68,65,32,68,79,32,80,195,147,32,69,83,80,69,67,73,65,76,32,80,79,76,69,78,84,65,32,69,32,68,82,79,71,65,32,45,32,68,74,32,195,137,76,32,82,83,32,40,77,111,116,111,71,47,108,97,114,112)..string.char(97,114,97,109,41))]=string.char(49,51,56,57,56,49,54,50,57,55,50,54,54,48,49),[(string.char(77,67,32,74,85,78,73,78,72,79,32,50,50,32,45,32,86,69,77,32,83,69,78,84,65,32,67,79,77,32,69,83,83,65,32,88,82,67,32,45,32,68,74,89,85,82,73,68,79,50,86,99,32,40,77,111,116,111,71,47,108,97,114,112)..string.char(97,114,97,109,41))]=string.char(56,48,55,55,54,55,53,52,50,50,53,57,49,49),[string.char(80,69,73,84,65,32,68,65,32,76,65,67,79,83,84,69,32,40,77,111,116,111,71,47,108,97,114,112,97,114,97,109,41)]=string.char(49,50,49,53,52,52,50,57,49,50,55,50,55,51,49),[string.char(109,101,99,97,32,112,114,101,116,97,32,40,77,111,116,111,71,41)]=string.char(49,48,56,50,50,54,49,55,56,52,51,57,54,53,57),[string.char(102,32,116,111,32,110,101,109,32,97,105,32,40,77,111,116,111,71,41)]=string.char(57,57,50,53,48,56,56,53,49,55,55,55,53,54),[string.char(109,111,110,116,97,103,101,109,32,102,49,32,40,77,111,116,111,71,41)]=string.char(49,48,57,52,50,48,50,57,50,50,49,51,57,55,53),[string.char(111,115,32,99,114,105,97,32,116,97,32,100,101,32,114,97,100,105,110,104,111,32,40,77,111,116,111,71,41)]=string.char(49,50,50,50,55,49,52,49,51,48,48,51,50,56,48),[string.char(73,68,32,80,114,105,118,97,100,111,32,49)]=string.char(55,51,51,48,57,51,52,48,55,55,52,51,53,51),[string.char(73,68,32,80,114,105,118,97,100,111,32,50)]=string.char(49,48,56,53,54,53,51,57,52,55,56,55,55,54,51),[string.char(73,68,32,80,114,105,118,97,100,111,32,51)]=string.char(55,50,51,56,54,52,50,49,56,57,55,49,56,51),[string.char(73,68,32,80,114,105,118,97,100,111,32,52)]=string.char(49,48,55,52,48,51,57,57,55,51,54,54,51,48,54),[string.char(73,68,32,80,114,105,118,97,100,111,32,53)]=string.char(57,53,54,51,54,56,51,49,51,48,55,48,51,56),[string.char(68,122,55,32,49)]="",[string.char(68,122,55,32,50)]="",[string.char(100,122,55,32,51)]="",[string.char(68,122,55,32,52)]="",}local songNames={}for name in pairs(savedSongs)do table.insert(songNames,name)end local function getBoomboxEquipada()local char=LP.Character local boombox=char and char:FindFirstChild(string.char(66,111,111,109,98,111,120))return(boombox and boombox:IsA(string.char(84,111,111,108)))and boombox or nil end local function playMusic(soundId)soundId=tostring(soundId)if not tonumber(soundId)then return false,string.char(73,68,32,105,110,118,195,161,108,105,100,111)end local boombox=getBoomboxEquipada()if not boombox then return false,string.char(69,113,117,105,112,101,32,97,32,66,111,111,109,98,111,120,32,110,97,32,109,195,163,111,32,112,114,105,109,101,105,114,111,33)end local sound=boombox:FindFirstChildWhichIsA(string.char(83,111,117,110,100),true)if sound then sound.SoundId=string.char(114,98,120,97,115,115,101,116,105,100,58,47,47)..soundId sound.Looped=true sound.Volume=0.5 sound:Play()end local RE=ReplicatedStorage:FindFirstChild(string.char(82,69))local remote=RE and RE:FindFirstChild(string.char(80,108,97,121,101,114,84,111,111,108,69,118,101,110,116))if remote then pcall(function()remote:FireServer(string.char(84,111,111,108,77,117,115,105,99,84,101,120,116),soundId,nil,true)end)return true,nil end return false,string.char(82,101,109,111,116,101,32,80,108,97,121,101,114,84,111,111,108,69,118,101,110,116,32,110,195,163,111,32,101,110,99,111,110,116,114,97,100,111,46)end MusicTab:AddDropdown({Name=string.char(67,97,116,195,161,108,111,103,111,32,100,101,32,77,195,186,115,105,99,97,115),Description=string.char(69,115,99,111,108,104,97,32,117,109,97,32,109,195,186,115,105,99,97,32,112,97,114,97,32,116,111,99,97,114,46),Options=songNames,Callback=function(Option)local id=savedSongs[Option]if id then local ok,err=playMusic(id)notificar(ok and string.char(77,195,186,115,105,99,97)or string.char(69,114,114,111),ok and(string.char(84,111,99,97,110,100,111,32)..Option..string.char(32,110,97,32,66,111,111,109,98,111,120,33))or err,3)end end})MusicTab:AddSection({string.char(67,111,110,116,114,111,108,101)})local customAudioId=""MusicTab:AddTextBox({Name=string.char(73,68,32,67,117,115,116,111,109,105,122,97,100,111),Description=string.char(69,120,58,32,49,56,51,55,56,55,57,48,56,50),PlaceholderText=string.char(69,120,58,32,49,56,51,55,56,55,57,48,56,50),Callback=function(txt)customAudioId=tostring(txt or"")end})MusicTab:AddButton({string.char(84,111,99,97,114,32,73,68,32,67,117,115,116,111,109,105,122,97,100,111),function()if customAudioId and customAudioId~=""then local ok,err=playMusic(customAudioId)if not ok then notificar(string.char(69,114,114,111),err,4)end end end})MusicTab:AddButton({string.char(80,97,117,115,97,114,32,77,195,186,115,105,99,97),function()local boombox=getBoomboxEquipada()if boombox then local sound=boombox:FindFirstChildWhichIsA(string.char(83,111,117,110,100),true)if sound then sound:Stop()end local RE=ReplicatedStorage:FindFirstChild(string.char(82,69))local remote=RE and RE:FindFirstChild(string.char(80,108,97,121,101,114,84,111,111,108,69,118,101,110,116))if remote then pcall(function()remote:FireServer(string.char(84,111,111,108,77,117,115,105,99,84,101,120,116),"",nil,true)end)end else notificar(string.char(69,114,114,111),string.char(69,113,117,105,112,101,32,97,32,66,111,111,109,98,111,120,32,110,97,32,109,195,163,111,33),4)end end})local SecurityTab=Window:MakeTab({string.char(83,101,103,117,114,97,110,195,167,97),string.char(115,104,105,101,108,100)})SecurityTab:AddToggle({Name=string.char(65,110,116,105,32,83,105,116,32,40,66,108,111,113,117,101,105,111,32,84,111,116,97,108,41),Description=string.char(66,108,111,113,117,101,105,97,32,111,32,101,115,116,97,100,111,32,100,101,32,115,101,110,116,97,114,32,101,32,100,101,115,97,116,105,118,97,32,99,111,108,105,115,195,163,111,32,100,101,32,97,115,115,101,110,116,111,115,46),Default=false,Callback=function(Value)antiSitEnabled=Value if Value then ligarAntiSitEmPersonagem(LP.Character)desativarCollideDeAssentosProximos(LP.Character)else desconectarPersonagemAntiSit()restaurarEstadoSeatedHumanoid()restaurarAssentosAlterados()end notificar(string.char(83,101,103,117,114,97,110,195,167,97),Value and string.char(65,110,116,105,32,83,105,116,32,66,76,73,78,68,65,68,79,32,65,84,73,86,65,68,79,46)or string.char(65,110,116,105,32,83,105,116,32,68,69,83,65,84,73,86,65,68,79,46),3)end})local ConfigTab=Window:MakeTab({string.char(67,111,110,102,105,103),string.char(115,101,116,116,105,110,103,115)})local function aplicarTemaRedz(opcao)local tema=tostring(opcao)local cores={[string.char(80,114,101,116,111)]={Fundo1=Color3.fromRGB(15,15,15),Fundo2=Color3.fromRGB(22,22,22),Borda=Color3.fromRGB(45,45,45),Texto=Color3.fromRGB(240,240,240),Destaque=Color3.fromRGB(220,220,220)},[string.char(66,114,97,110,99,111)]={Fundo1=Color3.fromRGB(235,235,235),Fundo2=Color3.fromRGB(220,220,220),Borda=Color3.fromRGB(180,180,180),Texto=Color3.fromRGB(20,20,20),Destaque=Color3.fromRGB(40,40,40)},[string.char(86,101,114,100,101)]={Fundo1=Color3.fromRGB(14,28,18),Fundo2=Color3.fromRGB(20,40,26),Borda=Color3.fromRGB(46,204,113),Texto=Color3.fromRGB(235,255,240),Destaque=Color3.fromRGB(46,204,113)}}local paleta=cores[tema]if not paleta then return end pcall(function()if type(redzlib.SetTheme)==string.char(102,117,110,99,116,105,111,110)then redzlib:SetTheme(tema)end end)local locaisGui={}pcall(function()table.insert(locaisGui,game:GetService(string.char(67,111,114,101,71,117,105)))end)pcall(function()table.insert(locaisGui,gethui())end)pcall(function()table.insert(locaisGui,LP:FindFirstChild(string.char(80,108,97,121,101,114,71,117,105)))end)for _,container in ipairs(locaisGui)do if container then for _,gui in ipairs(container:GetChildren())do if gui:IsA(string.char(83,99,114,101,101,110,71,117,105))and(gui.Name:find(string.char(114,101,100,122))or gui.Name:find(string.char(82,101,100,122))or gui:FindFirstChild(string.char(67,108,117,98,32,66,114,111,111,107,115),true))then for _,obj in ipairs(gui:GetDescendants())do pcall(function()if obj.Name==string.char(74,111,105,110,68,105,115,99,111,114,100,66,117,116,116,111,110)then obj.BackgroundColor3=Color3.fromRGB(46,160,67)obj.TextColor3=Color3.fromRGB(255,255,255)return end if obj:IsA(string.char(70,114,97,109,101))or obj:IsA(string.char(83,99,114,111,108,108,105,110,103,70,114,97,109,101))or obj:IsA(string.char(84,101,120,116,66,117,116,116,111,110))or obj:IsA(string.char(84,101,120,116,66,111,120))then if obj.BackgroundTransparency<1 then obj.BackgroundColor3=(obj:IsA(string.char(84,101,120,116,66,117,116,116,111,110))or obj:IsA(string.char(84,101,120,116,66,111,120)))and paleta.Fundo2 or paleta.Fundo1 end elseif obj:IsA(string.char(85,73,71,114,97,100,105,101,110,116))then obj.Color=ColorSequence.new(paleta.Fundo1,paleta.Fundo2)elseif obj:IsA(string.char(85,73,83,116,114,111,107,101))then obj.Color=paleta.Borda elseif obj:IsA(string.char(84,101,120,116,76,97,98,101,108))or obj:IsA(string.char(84,101,120,116,66,117,116,116,111,110))or obj:IsA(string.char(84,101,120,116,66,111,120))then obj.TextColor3=paleta.Texto elseif obj:IsA(string.char(73,109,97,103,101,76,97,98,101,108))or obj:IsA(string.char(73,109,97,103,101,66,117,116,116,111,110))then if obj.Image~=(string.char(114,98,120,97,115,115,101,116,105,100,58,47,47)..REDZ_BOTAO_ID)then obj.ImageColor3=paleta.Destaque end end end)end end end end end end ConfigTab:AddDropdown({Name=string.char(67,111,114,32,100,111,32,72,117,98),Description=string.char(65,108,116,101,114,97,32,111,32,116,101,109,97,32,118,105,115,117,97,108,32,100,111,32,72,117,98,46),Options={string.char(80,114,101,116,111),string.char(66,114,97,110,99,111),string.char(86,101,114,100,101)},Default=string.char(80,114,101,116,111),Callback=function(Option)aplicarTemaRedz(Option)notificar(string.char(67,111,110,102,105,103),string.char(84,101,109,97,32,97,108,116,101,114,97,100,111,32,112,97,114,97,58,32)..tostring(Option),3)end})ConfigTab:AddButton({string.char(80,97,117,115,97,114),function()if not musicaPausadaManualmente then pausarGRWM()notificar(string.char(67,111,110,102,105,103),string.char(77,195,186,115,105,99,97,32,71,82,87,77,32,112,97,117,115,97,100,97,46,32,67,108,105,113,117,101,32,101,109,32,80,97,117,115,97,114,32,100,101,32,110,111,118,111,32,112,97,114,97,32,114,101,116,111,109,97,114,46),3)else iniciarOuReiniciarGRWM(false)notificar(string.char(67,111,110,102,105,103),string.char(77,195,186,115,105,99,97,32,71,82,87,77,32,114,101,116,111,109,97,100,97,32,110,111,32,118,111,108,117,109,101,32,50,48,33),3)end end})Window:SelectTab(CreditsTab)task.delay(0.5,criarCardDiscordInviteAcimaDoExecutor)if isLocalAdminOrOwner()then AdminUIRef=carregarLibHttp({WIND_UI_URL})if AdminUIRef then pcall(function()AdminUIRef:Notify({Title=string.char(65,100,109,105,110),Content=string.char(112,101,114,109,105,115,115,195,163,111,32,97,100,109,105,110,32,99,111,110,99,101,100,105,100,97),Icon=string.char(115,104,105,101,108,100,45,99,104,101,99,107),Duration=5})end)local AdminWin=AdminUIRef:CreateWindow({Title=string.char(66,114,111,99,97,115,105,116,120,32,65,100,109,105,110),Icon=string.char(115,107,117,108,108),Folder=string.char(66,114,111,99,97,115,105,116,120,65,100,109,105,110,90,101,114,111),Size=UDim2.fromOffset(480,360),Transparent=true,Theme=string.char(68,97,114,107),})AdminWinRef=AdminWin local AdminMainTab=AdminWin:Tab({Title=string.char(65,100,109,105,110),Icon=string.char(115,104,105,101,108,100,45,97,108,101,114,116)})local playersInMap,playerMapNames={},{}local selectedTarget=nil local function getListaJogadores()local mapa,nomes={},{}for _,p in ipairs(Players:GetPlayers())do if p~=LP then mapa[p.Name]=p table.insert(nomes,p.Name)end end table.sort(nomes)return mapa,nomes end playersInMap,playerMapNames=getListaJogadores()local TargetDropdown=AdminMainTab:Dropdown({Title=string.char(69,115,99,111,108,104,101,114,32,65,108,118,111),Values=playerMapNames,Callback=function(opt)selectedTarget=playersInMap[opt]end,})AdminMainTab:Button({Title=string.char(65,116,117,97,108,105,122,97,114,32,76,105,115,116,97),Callback=function()playersInMap,playerMapNames=getListaJogadores()if selectedTarget and not playersInMap[selectedTarget.Name]then selectedTarget=nil end pcall(function()if TargetDropdown and type(TargetDropdown.Refresh)==string.char(102,117,110,99,116,105,111,110)then TargetDropdown:Refresh(playerMapNames,true)end end)AdminUIRef:Notify({Title=string.char(65,100,109,105,110),Content=string.char(76,105,115,116,97,32,100,101,32,106,111,103,97,100,111,114,101,115,32,97,116,117,97,108,105,122,97,100,97,33),Icon=string.char(114,101,102,114,101,115,104,45,99,119),Duration=2})end,})AdminMainTab:Button({Title=string.char(77,97,110,100,97,114,32,65,118,105,115,111),Callback=function()if not selectedTarget then AdminUIRef:Notify({Title=string.char(65,100,109,105,110),Content=string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,112,114,105,109,101,105,114,111,33),Icon=string.char(120),Duration=3})return end mandarParaJogador(selectedTarget,string.char(97,118,105,115,111))end,})AdminMainTab:Button({Title=string.char(84,114,97,122,101,114,32,40,66,114,105,110,103,41),Callback=function()if not selectedTarget then AdminUIRef:Notify({Title=string.char(65,100,109,105,110),Content=string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,112,114,105,109,101,105,114,111,33),Icon=string.char(120),Duration=3})return end local myChar=LP.Character local myHrp=myChar and myChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))if myHrp then local pos=myHrp.CFrame*CFrame.new(0,0,-4)mandarParaJogador(selectedTarget,string.char(98,114,105,110,103),{x=pos.X,y=pos.Y,z=pos.Z})end end,})AdminMainTab:Button({Title=string.char(80,114,101,110,100,101,114,32,40,74,97,105,108,41),Callback=function()if not selectedTarget then AdminUIRef:Notify({Title=string.char(65,100,109,105,110),Content=string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,112,114,105,109,101,105,114,111,33),Icon=string.char(120),Duration=3})return end local tChar=selectedTarget.Character local tHrp=tChar and tChar:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))local extra={}if tHrp then extra.jx=tHrp.Position.X extra.jy=tHrp.Position.Y extra.jz=tHrp.Position.Z end mandarParaJogador(selectedTarget,string.char(106,97,105,108),extra)end,})AdminMainTab:Button({Title=string.char(83,111,108,116,97,114,32,40,85,110,106,97,105,108,41),Callback=function()if not selectedTarget then AdminUIRef:Notify({Title=string.char(65,100,109,105,110),Content=string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,112,114,105,109,101,105,114,111,33),Icon=string.char(120),Duration=3})return end mandarParaJogador(selectedTarget,string.char(117,110,106,97,105,108))end,})AdminMainTab:Button({Title=string.char(77,97,116,97,114,32,40,75,105,108,108,41),Callback=function()if not selectedTarget then AdminUIRef:Notify({Title=string.char(65,100,109,105,110),Content=string.char(69,115,99,111,108,104,97,32,117,109,32,97,108,118,111,32,112,114,105,109,101,105,114,111,33),Icon=string.char(120),Duration=3})return end mandarParaJogador(selectedTarget,string.char(107,105,108,108))end,})end end
+local _a = {
+    "https://raw.githubusercontent.com/tlredz/Library/refs/heads/main/V5/Source.lua",
+    "https://raw.githubusercontent.com/tlredz/library/refs/heads/main/redzLibV5.lua",
+    "https://raw.githubusercontent.com/nhat0258/Redz-UI-Library/refs/heads/main/Main.lua",
+}
+
+local _b = "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"
+
+local _c = "96664377956946"
+local _d = "https://discord.gg/k5RdYZtxf"
+
+local function _e(_f)
+    for _g, _h in ipairs(_f) do
+        local _i, _j = pcall(function()
+            return game:HttpGet(_h)
+        end)
+        if _i and type(_j) == "string" and #_j > (-658+708) and not _j:find("404: Not Found") then
+            local _k, _l = pcall(function()
+                return loadstring(_j)
+            end)
+            if _k and type(_l) == "function" then
+                local _m, _n = pcall(_l)
+                if _m and type(_n) == "table" then
+                    return _n
+                end
+            end
+        end
+    end
+    return nil
+end
+
+local _o = _e(_a)
+if not _o then
+    warn("[Club Brooks] Falha ao carregar redzlib (HTTP 404 / rede).")
+    return
+end
+
+local _p = game:GetService("Players").LocalPlayer
+local _q = game:GetService("RunService")
+local _r = game:GetService("Players")
+local _s = game:GetService("HttpService")
+local _t = game:GetService("TextChatService")
+local _u = game:GetService("ReplicatedStorage")
+local _v = game:GetService("SoundService")
+
+local _w = "https://meu-hub-teste-default-rtdb.firebaseio.com"
+
+local _x = {
+    ["nivel1atenivel2600_p"] = true,
+    ["miguelzinho50638"] = true,
+}
+
+local _y = nil
+local _z = nil
+local _A = nil
+local _B = false
+
+local function _C(_D, _E, _F)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = tostring(_D or "Club Brooks"),
+            Text = tostring(_E or ""),
+            Duration = tonumber(_F) or (4101-4098)
+        })
+    end)
+end
+
+local function _G(_H, _I)
+    if not _H then return end
+    local _J = type(_I) == "table" and _I or {}
+    pcall(function()
+        if type(_H.Refresh) == "function" then
+            _H:Refresh(_J, true)
+            return
+        end
+        if type(_H.Set) == "function" then
+            _H:Set(_J)
+            return
+        end
+        if type(_H.Clear) == "function" and type(_H.Add) == "function" then
+            _H:Clear()
+            for _K, _L in ipairs(_J) do
+                _H:Add(_L)
+            end
+        end
+    end)
+end
+
+local function _M(_N)
+    local _O = (syn and syn.request) or (http and http.request) or request or (fluxus and fluxus.request)
+    return type(_O) == "function" and _O(_N) or nil
+end
+
+local function _P(_Q)
+    local _R, _S = pcall(function()
+        return _M({
+            Url = _w .. "/adminsTemporarios/" .. tostring(_Q) .. ".json",
+            Method = "GET"
+        })
+    end)
+
+    if _R and _S and _S.Body and _S.Body ~= "" and _S.Body ~= "null" then
+        local _T, _U = pcall(function()
+            return _s:JSONDecode(_S.Body)
+        end)
+        if _T and type(_U) == "table" and type(_U.expiraEm) == "number" then
+            if os.time() < _U.expiraEm then
+                return _U.expiraEm
+            end
+        end
+    end
+    return nil
+end
+
+local function _V()
+    if type(_y) == "number" then
+        if os.time() < _y then
+            return true
+        else
+            _y = nil
+        end
+    end
+    return false
+end
+
+local function _W()
+    local _X = string.lower(tostring(_p.Name))
+    local _Y = string.lower(tostring(_p.DisplayName))
+    if _X == "luccasxtt" or _Y == "luccasxtt" or _x[_X] or _x[_Y] == true then
+        return true
+    end
+    return _V()
+end
+
+local function _Z(_ba)
+    if not _ba then return "USUÁRIO FREE" end
+    local _bb = string.lower(tostring(_ba.Name))
+    local _bc = string.lower(tostring(_ba.DisplayName))
+    if _bb == "luccasxtt" or _bc == "luccasxtt" then
+        return "OWNER"
+    elseif _bb == "nivel1atenivel2600_p" or _bc == "nivel1atenivel2600_p" then
+        return "Creator 02"
+    elseif _x[_bb] or _x[_bc] == true then
+        return "USUÁRIO ADMIN"
+    elseif _ba == _p and _V() then
+        return "USUÁRIO ADMIN"
+    else
+        return "USUÁRIO FREE"
+    end
+end
+
+_y = _P(_p.UserId)
+
+local _bd = {}
+
+local function _be()
+    pcall(function()
+        _M({
+            Url = _w .. "/usuariosAtivos/" .. tostring(_p.UserId) .. ".json",
+            Method = "PUT",
+            Headers = { ["Content-Type"] = "application/json" },
+            Body = _s:JSONEncode({
+                userId = _p.UserId,
+                name = _p.Name,
+                role = _Z(_p),
+                timestamp = os.time()
+            })
+        })
+    end)
+end
+
+local function _bf(_bg)
+    if not _bg then return end
+    local _bh = _bg:FindFirstChild("Head")
+    if _bh then
+        local _bi = _bh:FindFirstChild("ClubBrooksHeadTag")
+        if _bi then _bi:Destroy() end
+    end
+end
+
+local function _bj(_bk, _bl)
+    if not _bk or not _bl then return end
+    if _bk == _p then return end
+
+    if not _bd[tostring(_bk.UserId)] then
+        _bf(_bl)
+        return
+    end
+
+    local _bm = _bl:FindFirstChild("Head") or _bl:WaitForChild("Head", (-8662+8667))
+    if not _bm then return end
+
+    _bf(_bl)
+
+    local _bn = _Z(_bk)
+
+    local _bo = Instance.new("BillboardGui")
+    _bo.Name = "ClubBrooksHeadTag"
+    _bo.Adornee = _bm
+    _bo.Size = UDim2.fromOffset((-3073+3203), (2980-2954))
+    _bo.StudsOffset = Vector3.new((4218-4218), 3.1, (8415-8415))
+    _bo.AlwaysOnTop = false
+    _bo.MaxDistance = (-32+112)
+    _bo.Parent = _bm
+
+    local _bp = Instance.new("Frame")
+    _bp.Size = UDim2.fromScale((-8074+8075), (1512-1511))
+    _bp.BackgroundColor3 = Color3.fromRGB((9012-8997), (-3581+3596), (-3134+3149))
+    _bp.BackgroundTransparency = 0.1
+    _bp.BorderSizePixel = (2129-2129)
+    _bp.Parent = _bo
+
+    local _bq = Instance.new("UICorner")
+    _bq.CornerRadius = UDim.new((5075-5075), (-6580+6586))
+    _bq.Parent = _bp
+
+    local _br = Instance.new("UIStroke")
+    _br.Color = Color3.fromRGB((-3047+3092), (7415-7370), (4418-4373))
+    _br.Thickness = (-9875+9876)
+    _br.Parent = _bp
+
+    local _bs = Instance.new("TextLabel")
+    _bs.Size = UDim2.fromScale((-3726+3727), (3060-3059))
+    _bs.BackgroundTransparency = (9358-9357)
+    _bs.Text = _bn
+    _bs.TextColor3 = Color3.fromRGB((5605-5350), (-8859+9114), (-8999+9254))
+    _bs.TextScaled = true
+    _bs.Font = Enum.Font.GothamBold
+    _bs.Parent = _bp
+
+    local _bt = Instance.new("UIPadding")
+    _bt.PaddingLeft = UDim.new((869-869), (-8491+8497))
+    _bt.PaddingRight = UDim.new((-233+233), (-1871+1877))
+    _bt.PaddingTop = UDim.new((-7834+7834), (-3512+3515))
+    _bt.PaddingBottom = UDim.new((-6080+6080), (-6261+6264))
+    _bt.Parent = _bs
+end
+
+local function _bu()
+    for _bv, _bw in ipairs(_r:GetPlayers()) do
+        if _bw ~= _p and _bw.Character then
+            if _bd[tostring(_bw.UserId)] then
+                _bj(_bw, _bw.Character)
+            else
+                _bf(_bw.Character)
+            end
+        end
+    end
+end
+
+local function _bx()
+    for _by, _bz in ipairs(_r:GetPlayers()) do
+        if _bz ~= _p then
+            _bz.CharacterAdded:Connect(function(_bA)
+                task.wait(0.2)
+                if _bd[tostring(_bz.UserId)] then
+                    _bj(_bz, _bA)
+                end
+            end)
+        end
+    end
+
+    _r.PlayerAdded:Connect(function(_bB)
+        if _bB ~= _p then
+            _bB.CharacterAdded:Connect(function(_bC)
+                task.wait(0.2)
+                if _bd[tostring(_bB.UserId)] then
+                    _bj(_bB, _bC)
+                end
+            end)
+        end
+    end)
+end
+
+_bx()
+
+task.spawn(function()
+    _be()
+    while task.wait((-2739+2744)) do
+        if type(_y) == "number" and os.time() >= _y then
+            _y = nil
+            pcall(function()
+                if _z then
+                    if type(_z.Destroy) == "function" then
+                        _z:Destroy()
+                    elseif type(_z.Close) == "function" then
+                        _z:Close()
+                    end
+                    _z = nil
+                end
+            end)
+            if not _B then
+                _B = true
+                _C("Admin Expirado", "Seu tempo de admin acabou. Voltou para USUÁRIO FREE.", (9609-9604))
+            end
+        end
+
+        _be()
+
+        local _bD, _bE = pcall(function()
+            return _M({
+                Url = _w .. "/usuariosAtivos.json",
+                Method = "GET"
+            })
+        end)
+
+        if _bD and _bE and _bE.Body and _bE.Body ~= "null" then
+            local _bF, _bG = pcall(function() return _s:JSONDecode(_bE.Body) end)
+            if _bF and type(_bG) == "table" then
+                local _bH = {}
+                local _bI = os.time()
+                for _bJ, _bK in pairs(_bG) do
+                    if type(_bK) == "table" and tonumber(_bK.timestamp) and (_bI - tonumber(_bK.timestamp)) <= (370-350) then
+                        _bH[tostring(_bJ)] = true
+                    end
+                end
+                _bd = _bH
+                _bu()
+            end
+        end
+    end
+end)
+
+-- =========================================================
+-- MUSICA AUTOMATICA "GRWM" (VOLUME 20 + RESET EM 1:30 = 90s)
+-- =========================================================
+local _bL = "108306423679517"
+local _bM = 0.2
+local _bN = false
+local _bO = (3552-3552)
+local _bP = (3091-3001)
+
+local _bQ = Instance.new("Sound")
+_bQ.Name = "ClubBrooks_GRWM_Auto"
+_bQ.SoundId = "rbxassetid://" .. _bL
+_bQ.Volume = _bM
+_bQ.Looped = true
+pcall(function()
+    _bQ.Parent = _v
+end)
+
+local function _bR(_bS)
+    _bN = false
+    if _bS then
+        _bO = (-2794+2794)
+    end
+    pcall(function()
+        if not _bQ or not _bQ.Parent then
+            _bQ = Instance.new("Sound")
+            _bQ.Name = "ClubBrooks_GRWM_Auto"
+            _bQ.SoundId = "rbxassetid://" .. _bL
+            _bQ.Looped = true
+            _bQ.Parent = _v
+        end
+        _bQ.SoundId = "rbxassetid://" .. _bL
+        _bQ.Volume = _bM
+        if _bS then
+            _bQ.TimePosition = (7559-7559)
+        end
+        _bQ:Play()
+    end)
+end
+
+local function _bT()
+    _bN = true
+    pcall(function()
+        if _bQ then
+            _bQ:Pause()
+        end
+    end)
+end
+
+_bR(true)
+
+task.spawn(function()
+    while true do
+        local _bU = task.wait(0.25)
+        if not _bN and _bQ then
+            _bO = _bO + _bU
+            if _bO >= _bP or _bQ.TimePosition >= _bP then
+                _bO = (-8642+8642)
+                pcall(function()
+                    _bQ.TimePosition = (-3649+3649)
+                    _bQ:Play()
+                end)
+            elseif not _bQ.IsPlaying then
+                pcall(function()
+                    _bQ.Volume = _bM
+                    _bQ:Play()
+                end)
+            end
+        end
+    end
+end)
+
+local _bV = nil
+local _bW = false
+
+local function _bX(_bY, _bZ)
+    if not _bY or not _bY.Character then return end
+    local _ca = _bY.Character:FindFirstChild("HumanoidRootPart")
+    if not _ca then return end
+
+    local _cb = _bZ or _ca.CFrame
+
+    local _cc = workspace:FindFirstChild("IceJail_" .. _bY.Name)
+    if _cc then _cc:Destroy() end
+
+    local _cd = Instance.new("Model")
+    _cd.Name = "IceJail_" .. _bY.Name
+    _cd.Parent = workspace
+
+    local function _ce(_cf, _cg)
+        local _ch = Instance.new("Part")
+        _ch.Size = _cf
+        _ch.CFrame = _cb * _cg
+        _ch.Anchored = true
+        _ch.CanCollide = true
+        _ch.Material = Enum.Material.Ice
+        _ch.Color = Color3.fromRGB((5664-5664), (9538-9388), (5640-5385))
+        _ch.Transparency = 0.4
+        _ch.Parent = _cd
+    end
+
+    _ce(Vector3.new((2548-2538), (2801-2800), (-750+760)), CFrame.new((6886-6886), -(-5357+5361), (1457-1457)))
+    _ce(Vector3.new((-7219+7229), (6013-6012), (-2608+2618)), CFrame.new((5826-5826), (-1048+1056), (6055-6055)))
+    _ce(Vector3.new((3529-3519), (2586-2574), (4727-4726)), CFrame.new((2059-2059), (-8243+8245), -(-2863+2868)))
+    _ce(Vector3.new((4148-4138), (2142-2130), (6982-6981)), CFrame.new((-9911+9911), (-6834+6836), (8863-8858)))
+    _ce(Vector3.new((-6734+6735), (-3471+3483), (5019-5009)), CFrame.new(-(6726-6721), (-9543+9545), (-9550+9550)))
+    _ce(Vector3.new((-208+209), (-2767+2779), (-1923+1933)), CFrame.new((-1590+1595), (2098-2096), (9719-9719)))
+end
+
+local function _ci(_cj)
+    if not _cj then return end
+    local _ck = workspace:FindFirstChild("IceJail_" .. _cj.Name)
+    if _ck then _ck:Destroy() end
+end
+
+local function _cl(_cm)
+    local _cn = _p.Character
+    local _co = _cn and _cn:FindFirstChild("HumanoidRootPart")
+    local _cp = _co and _co.CFrame or CFrame.new((6780-6780), (7536-7526), (-4445+4445))
+
+    if _cm and _cm.jx and _cm.jy and _cm.jz then
+        _cp = CFrame.new(tonumber(_cm.jx), tonumber(_cm.jy), tonumber(_cm.jz))
+    end
+
+    _bV = _cp
+    _bW = true
+
+    if _co then
+        pcall(function() _co.CFrame = _bV end)
+    end
+    _bX(_p, _bV)
+end
+
+local function _cq()
+    _bW = false
+    _bV = nil
+    _ci(_p)
+end
+
+_p.CharacterAdded:Connect(function(_cr)
+    if _bW and _bV then
+        task.spawn(function()
+            local _cs = _cr:WaitForChild("HumanoidRootPart", (-1845+1853))
+            task.wait(0.15)
+            if _bW and _bV and _cs then
+                pcall(function()
+                    _cs.CFrame = _bV
+                end)
+                _bX(_p, _bV)
+            end
+        end)
+    end
+end)
+
+local function _ct()
+    local _cu = _p.Character
+    local _cv = _cu and _cu:FindFirstChildOfClass("Humanoid")
+    if _cv then _cv.Health = (6752-6752) end
+end
+
+local function _cw(_cx)
+    local _cy = tostring(_cx or "")
+    if _cy == "" then return end
+
+    local _cz = false
+    pcall(function()
+        if _t and _t.ChatVersion == Enum.ChatVersion.TextChatService then
+            local _cA = _t:FindFirstChild("TextChannels")
+            local _cB = _cA and _cA:FindFirstChild("RBXGeneral")
+            if _cB then
+                _cB:SendAsync(_cy)
+                _cz = true
+            end
+        end
+    end)
+
+    if not _cz then
+        pcall(function()
+            local _cC = _u:FindFirstChild("DefaultChatSystemChatEvents")
+            local _cD = _cC and _cC:FindFirstChild("SayMessageRequest")
+            if _cD then
+                _cD:FireServer(_cy, "All")
+            end
+        end)
+    end
+end
+
+local function _cE(_cF, _cG, _cH)
+    if not _cF then return false, "Jogador inválido" end
+
+    _cw(":" .. tostring(_cG) .. " " .. tostring(_cF.Name))
+
+    local _cI = {
+        de = _p.Name,
+        comando = _cG
+    }
+
+    if type(_cH) == "table" then
+        for _cJ, _cK in pairs(_cH) do
+            _cI[_cJ] = _cK
+        end
+    end
+
+    local _cL = _s:JSONEncode(_cI)
+    local _cM, _cN = pcall(function()
+        return _M({
+            Url = _w .. "/recados/" .. tostring(_cF.UserId) .. ".json",
+            Method = "PUT",
+            Headers = { ["Content-Type"] = "application/json" },
+            Body = _cL
+        })
+    end)
+    return (_cM and _cN ~= nil), (not _cM or not _cN) and "Falha na API" or nil
+end
+
+task.spawn(function()
+    while task.wait((868-866)) do
+        local _cO, _cP = pcall(function()
+            return _M({
+                Url = _w .. "/recados/" .. tostring(_p.UserId) .. ".json",
+                Method = "GET"
+            })
+        end)
+        if _cO and _cP and _cP.Body and _cP.Body ~= "null" then
+            local _cQ, _cR = pcall(function() return _s:JSONDecode(_cP.Body) end)
+            if _cQ and type(_cR) == "table" and _cR.comando then
+                if _cR.comando == "aviso" then
+                    _C("Recado Recebido", "Aviso de " .. tostring(_cR.de or "Alguém") .. "!", (1435-1430))
+                elseif _cR.comando == "jail" then
+                    _cl(_cR)
+                    _C("Jail", "Preso por " .. tostring(_cR.de or "Admin") .. "!", (6076-6071))
+                elseif _cR.comando == "unjail" then
+                    _cq()
+                    _C("Unjail", "Solto por " .. tostring(_cR.de or "Admin") .. "!", (-4333+4338))
+                elseif _cR.comando == "kill" then
+                    _ct()
+                    _C("Kill", "Resetado por " .. tostring(_cR.de or "Admin") .. "!", (-4692+4697))
+                elseif _cR.comando == "bring" then
+                    local _cS = _p.Character
+                    local _cT = _cS and _cS:FindFirstChild("HumanoidRootPart")
+                    if _cT and _cR.x and _cR.y and _cR.z then
+                        pcall(function()
+                            _cT.CFrame = CFrame.new(tonumber(_cR.x), tonumber(_cR.y), tonumber(_cR.z))
+                        end)
+                    end
+                    _C("Trazer", "Puxado por " .. tostring(_cR.de or "Admin") .. "!", (4778-4773))
+                end
+                pcall(function()
+                    _M({
+                        Url = _w .. "/recados/" .. tostring(_p.UserId) .. ".json",
+                        Method = "DELETE"
+                    })
+                end)
+            end
+        end
+    end
+end)
+
+local _cU = false
+local _cV = {}
+local _cW = {}
+
+local function _cX(_cY)
+    if not _cY or not (_cY:IsA("Seat") or _cY:IsA("VehicleSeat")) then return end
+    if _cV[_cY] == nil then
+        _cV[_cY] = _cY.CanCollide
+    end
+    pcall(function() _cY.CanCollide = false end)
+end
+
+local function _cZ(_da)
+    if not _da then return end
+    pcall(function()
+        _da:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+    end)
+    _da.Sit = false
+    if _da.SeatPart then
+        _cX(_da.SeatPart)
+    end
+end
+
+local function _db(_dc)
+    if not _dc then return end
+    for _dd, _de in ipairs(_dc:GetChildren()) do
+        if _de:IsA("Weld") and _de.Name == "SeatWeld" then
+            _de:Destroy()
+        end
+    end
+end
+
+local function _df()
+    for _dg, _dh in pairs(_cV) do
+        if _dg and _dg.Parent then
+            pcall(function()
+                _dg.CanCollide = _dh
+            end)
+        end
+        _cV[_dg] = nil
+    end
+end
+
+local function _di()
+    local _dj = _p.Character
+    local _dk = _dj and _dj:FindFirstChildOfClass("Humanoid")
+    if _dk then
+        pcall(function()
+            _dk:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+        end)
+    end
+end
+
+local function _dl()
+    for _dm, _dn in ipairs(_cW) do
+        pcall(function() _dn:Disconnect() end)
+    end
+    _cW = {}
+end
+
+local function _do(_dp)
+    if not _dp:IsA("BasePart") then return end
+    table.insert(_cW, _dp.Touched:Connect(function(_dq)
+        if not _cU then return end
+        if _dq and (_dq:IsA("Seat") or _dq:IsA("VehicleSeat")) then
+            _cX(_dq)
+        end
+    end))
+end
+
+local function _dr(_ds, _dt)
+    if not _ds or not _dt then return end
+    pcall(function()
+        _dt:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+    end)
+    table.insert(_cW, _dt.Seated:Connect(function(_du, _dv)
+        if not _cU or not _du then return end
+        if _dv then
+            _cX(_dv)
+        end
+        _cZ(_dt)
+        _db(_ds)
+    end))
+end
+
+local function _dw(_dx)
+    _dl()
+    if not _dx then return end
+
+    local _dy = _dx:FindFirstChildOfClass("Humanoid")
+    if _dy then
+        _dr(_dx, _dy)
+        if _dy.Sit then
+            _cZ(_dy)
+            _db(_dx)
+        end
+    end
+
+    for _dz, _dA in ipairs(_dx:GetDescendants()) do
+        if _dA:IsA("BasePart") then
+            _do(_dA)
+        end
+    end
+
+    table.insert(_cW, _dx.DescendantAdded:Connect(function(_dB)
+        if not _cU then return end
+        if _dB:IsA("BasePart") then
+            _do(_dB)
+        elseif _dB:IsA("Humanoid") then
+            _dr(_dx, _dB)
+        elseif _dB:IsA("Weld") and _dB.Name == "SeatWeld" then
+            _dB:Destroy()
+            local _dC = _dx:FindFirstChildOfClass("Humanoid")
+            _cZ(_dC)
+        end
+    end))
+end
+
+local _dD = OverlapParams.new()
+_dD.FilterType = Enum.RaycastFilterType.Exclude
+
+local function _dE(_dF)
+    local _dG = _dF and _dF:FindFirstChild("HumanoidRootPart")
+    if not _dG then return end
+    _dD.FilterDescendantsInstances = { _dF }
+
+    local _dH = workspace:GetPartBoundsInRadius(_dG.Position, (9137-9115), _dD)
+    for _dI, _dJ in ipairs(_dH) do
+        if _dJ:IsA("Seat") or _dJ:IsA("VehicleSeat") then
+            _cX(_dJ)
+        end
+    end
+end
+
+local _dK = (1679-1679)
+_q.Heartbeat:Connect(function(_dL)
+    if not _cU then return end
+    _dK = _dK + _dL
+    if _dK < 0.12 then return end
+    _dK = (-2331+2331)
+
+    local _dM = _p.Character
+    if not _dM then return end
+
+    _dE(_dM)
+
+    local _dN = _dM:FindFirstChildOfClass("Humanoid")
+    if _dN then
+        pcall(function()
+            _dN:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+        end)
+        if _dN.Sit then
+            _cZ(_dN)
+            _db(_dM)
+        end
+    end
+end)
+
+_p.CharacterAdded:Connect(function(_dO)
+    if _cU then
+        _dw(_dO)
+    end
+end)
+
+local _dP = (-7423+7439)
+local _dQ = (-4270+4320)
+
+local function _dR(_dS, _dT)
+    if not _dS then return end
+    pcall(function()
+        _dS.WalkSpeed = tonumber(_dT) or (8310-8294)
+    end)
+end
+
+local function _dU(_dV, _dW)
+    if not _dV then return end
+    local _dX = tonumber(_dW) or (-7178+7228)
+    pcall(function()
+        _dV.UseJumpPower = true
+        _dV.JumpPower = _dX
+    end)
+    pcall(function()
+        _dV.JumpHeight = math.clamp((_dX * _dX) / ((-5599+5601) * workspace.Gravity), 0.5, (6858-6608))
+    end)
+end
+
+_p.CharacterAdded:Connect(function(_dY)
+    local _dZ = _dY:WaitForChild("Humanoid", (486-478))
+    if _dZ then
+        _dR(_dZ, _dP)
+        _dU(_dZ, _dQ)
+    end
+end)
+
+-- =========================================================
+-- RGB NAME (1RPNam1eColo1r -> PickingRPNameColor + RolePlayName)
+-- =========================================================
+local _ea = false
+local _eb = (2412-2407) -- 1 (mais lento) até 10 (mais rápido)
+local _ec = (-1644+1644)
+local _ed = "brcz\xF0\x9F\x98\x83"
+
+local function _ee()
+    pcall(function()
+        local _ef = _u:FindFirstChild("RE")
+        local _eg = _ef and _ef:FindFirstChild("1RPNam1eTex1t")
+        if _eg and _eg:IsA("RemoteEvent") then
+            _eg:FireServer("RolePlayName", _ed)
+        end
+    end)
+end
+
+local function _eh(_ei)
+    pcall(function()
+        local _ej = _u:FindFirstChild("RE")
+        local _ek = _ej and _ej:FindFirstChild("1RPNam1eColo1r")
+        if _ek and _ek:IsA("RemoteEvent") then
+            _ek:FireServer("PickingRPNameColor", _ei)
+        end
+    end)
+end
+
+task.spawn(function()
+    while true do
+        local _el = math.clamp(tonumber(_eb) or (-2908+2913), (8182-8181), (-1892+1902))
+        local _em = 0.85 - ((_el - (-8645+8646)) * 0.08)
+        if _em < 0.06 then
+            _em = 0.06
+        end
+
+        if _ea then
+            local _en = 0.04 + ((_el - (1128-1127)) * 0.015)
+            _ec = (_ec + _en) % (-1555+1556)
+            local _eo = Color3.fromHSV(_ec, (-110+111), (-6338+6339))
+            _eh(_eo)
+        end
+
+        task.wait(_em)
+    end
+end)
+
+local function _ep()
+    local _eq = tonumber(workspace.FallenPartsDestroyHeight) or -(10306-9806)
+    if _eq > -(5849-5749) then
+        return _eq + (9693-9681)
+    end
+    return math.max(_eq + (3099-3074), -(-7295+7535))
+end
+
+local function _er(_es)
+    if not _es or not _es.Character then
+        return false, "Alvo inválido ou sem personagem."
+    end
+
+    local _et = _es.Character
+    local _eu = _et:FindFirstChild("HumanoidRootPart")
+    local _ev = _et:FindFirstChildOfClass("Humanoid")
+    local _ew = _p.Character
+    local _ex = _ew and _ew:FindFirstChild("HumanoidRootPart")
+    local _ey = _ew and _ew:FindFirstChildOfClass("Humanoid")
+
+    if not _eu or not _ex or not _ey then
+        return false, "Personagens não encontrados."
+    end
+
+    local _ez = _ex.CFrame
+    local _eA = _ep()
+
+    pcall(function()
+        local _eB = _u:FindFirstChild("RE")
+        local _eC = _eB and _eB:FindFirstChild("1Too1l")
+        if _eC and _eC:IsA("RemoteFunction") then
+            _eC:InvokeServer("PickingTools", "ShoppingCart")
+        elseif _eC and _eC:IsA("RemoteEvent") then
+            _eC:FireServer("PickingTools", "ShoppingCart")
+        end
+    end)
+
+    task.wait(0.25)
+
+    local _eD = _ew:FindFirstChild("ShoppingCart") or (_p:FindFirstChild("Backpack") and _p.Backpack:FindFirstChild("ShoppingCart"))
+    if _eD and _eD:IsA("Tool") and _eD.Parent ~= _ew then
+        pcall(function()
+            _ey:EquipTool(_eD)
+        end)
+        task.wait(0.2)
+    end
+
+    local _eE = os.clock()
+    while (os.clock() - _eE) < 1.1 do
+        if not _es.Parent or not _eu.Parent or not _ex.Parent then break end
+        pcall(function()
+            _ey:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+            _ey.Sit = true
+            _ex.AssemblyLinearVelocity = Vector3.zero
+            _ex.AssemblyAngularVelocity = Vector3.zero
+            _ex.CFrame = _eu.CFrame * CFrame.new((-6425+6425), (-2812+2812), -1.6)
+        end)
+        if _ev then
+            pcall(function()
+                _ev:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+                _ev.Sit = true
+            end)
+        end
+        _q.Heartbeat:Wait()
+    end
+
+    local _eF = Vector3.new(_eu.Position.X, _eA, _eu.Position.Z)
+    local _eG = os.clock()
+    while (os.clock() - _eG) < 0.75 do
+        if not _ex.Parent then break end
+        pcall(function()
+            _ex.AssemblyLinearVelocity = Vector3.zero
+            _ex.AssemblyAngularVelocity = Vector3.zero
+            _ex.CFrame = CFrame.new(_eF)
+        end)
+        if _eu and _eu.Parent then
+            pcall(function()
+                _eu.AssemblyLinearVelocity = Vector3.zero
+                _eu.AssemblyAngularVelocity = Vector3.zero
+                _eu.CFrame = CFrame.new(_eF.X, _eF.Y + 1.2, _eF.Z)
+            end)
+        end
+        _q.Heartbeat:Wait()
+    end
+
+    if _ev then
+        pcall(function()
+            _ev.Sit = false
+        end)
+        for _eH, _eI in ipairs(_et:GetChildren()) do
+            if _eI:IsA("Weld") and _eI.Name == "SeatWeld" then
+                pcall(function() _eI:Destroy() end)
+            end
+        end
+    end
+
+    if _eu and _eu.Parent then
+        pcall(function()
+            _eu.AssemblyLinearVelocity = Vector3.zero
+            _eu.AssemblyAngularVelocity = Vector3.zero
+            _eu.CFrame = CFrame.new(_eF.X, _eA - (8657-8649), _eF.Z)
+        end)
+    end
+
+    pcall(function()
+        _ey.Sit = false
+    end)
+
+    task.wait(0.15)
+
+    if _ex and _ex.Parent then
+        pcall(function()
+            _ex.AssemblyLinearVelocity = Vector3.zero
+            _ex.AssemblyAngularVelocity = Vector3.zero
+            _ex.CFrame = _ez
+        end)
+    end
+
+    return true, nil
+end
+
+-- =========================================================
+-- BABY (PEGADA MANUAL DO USUARIO: FOLLOWCHARACTER)
+-- =========================================================
+local _eJ = (1507-1507)
+local _eK = 6.5
+local _eL = "Nas Costas"
+local _eM = false
+
+local function _eN()
+    local _eO = _p.Character or workspace:FindFirstChild(_p.Name)
+    if _eO then
+        local _eP = _eO:FindFirstChild("FollowCharacter")
+        if _eP then return _eP end
+    end
+    return workspace:FindFirstChild("FollowCharacter")
+end
+
+local function _eQ(_eR, _eS)
+    if not _eR or not _eR.Parent or not _eS then return end
+    pcall(function()
+        if _eR:IsA("Model") then
+            for _eT, _eU in ipairs(_eR:GetDescendants()) do
+                if _eU:IsA("BasePart") then
+                    _eU.AssemblyLinearVelocity = Vector3.zero
+                    _eU.AssemblyAngularVelocity = Vector3.zero
+                end
+            end
+            _eR:PivotTo(_eS)
+        elseif _eR:IsA("BasePart") then
+            _eR.AssemblyLinearVelocity = Vector3.zero
+            _eR.AssemblyAngularVelocity = Vector3.zero
+            _eR.CFrame = _eS
+        elseif _eR:IsA("Humanoid") and _eR.Parent then
+            for _eV, _eW in ipairs(_eR.Parent:GetDescendants()) do
+                if _eW:IsA("BasePart") then
+                    _eW.AssemblyLinearVelocity = Vector3.zero
+                    _eW.AssemblyAngularVelocity = Vector3.zero
+                end
+            end
+            _eR.Parent:PivotTo(_eS)
+        end
+    end)
+end
+
+local function _eX(_eY, _eZ, _fa, _fb)
+    if not _eY then return nil end
+    local _fc = math.sin(os.clock() * _eZ)
+
+    if _fa == "Na Cara" then
+        local _fd = _eY:FindFirstChild("Head")
+        local _fe = _fd or _eY:FindFirstChild("HumanoidRootPart")
+        if not _fe or not _fe.Parent then return nil end
+
+        local _ff = _fb and -0.82 or -1.65
+        local _fg = _fb and 0.25 or 0.75
+        local _fh = _ff - (_fc * _fg)
+        local _fi = _fd and (-0.10 + (_fc * 0.12)) or (1.35 + (_fc * 0.12))
+        return _fe.CFrame * CFrame.new((-1527+1527), _fi, _fh) * CFrame.Angles((389-389), math.pi, (9233-9233))
+    else
+        local _fj = _eY:FindFirstChild("HumanoidRootPart") or _eY:FindFirstChild("UpperTorso") or _eY:FindFirstChild("Torso")
+        if not _fj or not _fj.Parent then return nil end
+
+        local _fk = _fb and 0.85 or 1.65
+        local _fl = _fb and 0.28 or 0.85
+        local _fm = _fk + (_fc * _fl)
+        local _fn = (_fb and -0.35 or -0.55) + (_fc * 0.12)
+        return _fj.CFrame * CFrame.new((4971-4971), _fn, _fm)
+    end
+end
+
+local function _fo(_fp, _fq)
+    if not _fp or not _fp.Character then
+        return false, "Escolha um alvo válido primeiro!"
+    end
+
+    local _fr = _fp.Character
+    local _fs = _fr:FindFirstChild("HumanoidRootPart") or _fr:FindFirstChild("Head")
+    if not _fs then
+        return false, "Personagem do alvo não encontrado."
+    end
+
+    local _ft = _eN()
+    if not _ft or not _ft.Parent then
+        return false, "Pegue/spawne o baby manualmente primeiro!"
+    end
+
+    _eJ = _eJ + (7366-7365)
+    local _fu = _eJ
+
+    task.spawn(function()
+        while _eJ == _fu do
+            if not _fp.Parent or not _fp.Character then break end
+
+            local _fv = _eN()
+            if _fv and _fv.Parent then
+                local _fw = _eX(
+                    _fp.Character,
+                    _eK,
+                    _eL,
+                    _eM
+                )
+                if _fw then
+                    _eQ(_fv, _fw)
+                end
+            else
+                break
+            end
+
+            _q.Heartbeat:Wait()
+        end
+    end)
+
+    return true, nil
+end
+
+local function _fx()
+    _eM = not _eM
+
+    local _fy = _eN()
+    if not _fy or not _fy.Parent then
+        return _eM, "Pegue/spawne o baby manualmente primeiro!"
+    end
+
+    if selectedBabyTarget and selectedBabyTarget.Character then
+        local _fz = _eX(
+            selectedBabyTarget.Character,
+            _eK,
+            _eL,
+            _eM
+        )
+        if _fz then
+            _eQ(_fy, _fz)
+        end
+    end
+
+    return _eM, nil
+end
+
+local function _fA()
+    _eJ = _eJ + (-7681+7682)
+    _eM = false
+
+    local _fB = _p.Character or workspace:FindFirstChild(_p.Name)
+    local _fC = _fB and (_fB:FindFirstChild("HumanoidRootPart") or _fB:FindFirstChild("Head"))
+
+    local _fD = _eN()
+    if _fD and _fD.Parent then
+        if _fC and _fC.Parent then
+            _eQ(_fD, _fC.CFrame * CFrame.new((-8823+8823), (-4995+4995), -2.5))
+        end
+        return true, nil
+    end
+
+    return false, "Nenhum baby encontrado no momento."
+end
+
+local function _fE(_fF)
+    local _fG = tonumber(_fF)
+    if not _fG then return false, "Digite uma velocidade válida!" end
+
+    local _fH = _u:FindFirstChild("Remotes")
+    local _fI = _fH and _fH:FindFirstChild("SetMaxSpeed")
+    if not _fI then return false, "Remote SetMaxSpeed não encontrado." end
+
+    local _fJ, _fK = pcall(function()
+        if _fI:IsA("RemoteFunction") then
+            _fI:InvokeServer(_fG)
+        elseif _fI:IsA("RemoteEvent") then
+            _fI:FireServer(_fG)
+        end
+    end)
+    return _fJ, _fJ and nil or tostring(_fK)
+end
+
+local function _fL(_fM)
+    local _fN = tonumber(_fM)
+    if not _fN then return false, "Digite um número de turbo válido!" end
+
+    local _fO = _u:FindFirstChild("Remotes")
+    local _fP = _fO and _fO:FindFirstChild("SetTurboAppearance")
+    if not _fP then return false, "Remote SetTurboAppearance não encontrado." end
+
+    local _fQ, _fR = pcall(function()
+        if _fP:IsA("RemoteFunction") then
+            _fP:InvokeServer(_fN)
+        elseif _fP:IsA("RemoteEvent") then
+            _fP:FireServer(_fN)
+        end
+    end)
+    return _fQ, _fQ and nil or tostring(_fR)
+end
+
+-- =========================================================
+-- JANELA PRINCIPAL REDZ UI (SO NO BOTAO DO REDZ HUB)
+-- =========================================================
+local _fS = _o:MakeWindow({
+    Title = "Club Brooks",
+    SubTitle = "versao do Hub V1",
+    SaveFolder = "ClubBrooksRedzConfig"
+})
+
+pcall(function()
+    _fS:AddMinimizeButton({
+        Button = {
+            Image = "rbxassetid://" .. _c,
+            BackgroundTransparency = (-517+517)
+        },
+        Corner = { CornerRadius = UDim.new((1825-1825), (8496-8488)) }
+    })
+end)
+
+_C("Bem-vindo", "Bem vindo ao Club Brooks", (6109-6104))
+
+local _fT = _fS:MakeTab({ "Créditos do Hub", "info" })
+
+local function _fU()
+    local _fV = {}
+    pcall(function() table.insert(_fV, game:GetService("CoreGui")) end)
+    pcall(function() table.insert(_fV, gethui()) end)
+    pcall(function() table.insert(_fV, _p:FindFirstChild("PlayerGui")) end)
+
+    for _fW, _fX in ipairs(_fV) do
+        if _fX then
+            for _fY, _fZ in ipairs(_fX:GetChildren()) do
+                if _fZ:IsA("ScreenGui") and (_fZ.Name:find("redz") or _fZ.Name:find("Redz") or _fZ:FindFirstChild("Club Brooks", true)) then
+                    for _ga, _gb in ipairs(_fZ:GetDescendants()) do
+                        if _gb:IsA("ScrollingFrame") then
+                            for _gc, _gd in ipairs(_gb:GetDescendants()) do
+                                if (_gd:IsA("TextLabel") or _gd:IsA("TextButton")) and (_gd.Text == "Executor" or _gd.Text == "Criadores") then
+                                    return _gb, _gd
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return nil, nil
+end
+
+local function _ge()
+    for _gf = (7251-7250), (4598-4588) do
+        local _gg, _gh = _fU()
+        if _gg then
+            local _gi = _gg:FindFirstChild("!00_ClubBrooksDiscordInviteCard")
+            if _gi then _gi:Destroy() end
+
+            local _gj = Instance.new("Frame")
+            _gj.Name = "!00_ClubBrooksDiscordInviteCard"
+            _gj.Size = UDim2.new((-9300+9301), -(-9082+9092), (6198-6198), (-6837+6941))
+            _gj.LayoutOrder = -(4666+5333)
+            _gj.BackgroundColor3 = Color3.fromRGB((-6393+6415), (-1232+1254), (-4846+4868))
+            _gj.BorderSizePixel = (-8871+8871)
+            _gj.Parent = _gg
+
+            local _gk = Instance.new("UICorner")
+            _gk.CornerRadius = UDim.new((9747-9747), (-6834+6842))
+            _gk.Parent = _gj
+
+            local _gl = Instance.new("UIStroke")
+            _gl.Color = Color3.fromRGB((-9220+9265), (7028-6983), (7649-7604))
+            _gl.Thickness = (-9449+9450)
+            _gl.Parent = _gj
+
+            local _gm = Instance.new("TextLabel")
+            _gm.Size = UDim2.new((6562-6561), -(4996-4980), (-156+156), (-1146+1162))
+            _gm.Position = UDim2.new((-6800+6800), (7163-7155), (3347-3347), (5354-5349))
+            _gm.BackgroundTransparency = (7982-7981)
+            _gm.Text = "Link discord invite"
+            _gm.TextColor3 = Color3.fromRGB((4633-4468), (-1127+1292), (-3890+4055))
+            _gm.TextSize = (-63+74)
+            _gm.Font = Enum.Font.GothamMedium
+            _gm.TextXAlignment = Enum.TextXAlignment.Left
+            _gm.Parent = _gj
+
+            local _gn = Instance.new("ImageLabel")
+            _gn.Name = "DiscordInviteIcon"
+            _gn.Size = UDim2.fromOffset((-9943+9981), (8659-8621))
+            _gn.Position = UDim2.new((-9751+9751), (-6688+6698), (5786-5786), (6579-6555))
+            _gn.BackgroundColor3 = Color3.fromRGB((2627-2592), (-706+741), (-4765+4800))
+            _gn.BorderSizePixel = (5642-5642)
+            _gn.Image = "rbxassetid://" .. _c
+            _gn.Parent = _gj
+
+            local _go = Instance.new("UICorner")
+            _go.CornerRadius = UDim.new((3895-3895), (5505-5499))
+            _go.Parent = _gn
+
+            local _gp = Instance.new("TextLabel")
+            _gp.Size = UDim2.new((6902-6901), -(7504-7440), (1816-1816), (5599-5581))
+            _gp.Position = UDim2.new((5658-5658), (-1736+1792), (-6435+6435), (-7747+7772))
+            _gp.BackgroundTransparency = (9969-9968)
+            _gp.Text = "Club Brooks Suporte"
+            _gp.TextColor3 = Color3.fromRGB((4307-4067), (2815-2575), (-2657+2897))
+            _gp.TextSize = (-1436+1449)
+            _gp.Font = Enum.Font.GothamBold
+            _gp.TextXAlignment = Enum.TextXAlignment.Left
+            _gp.Parent = _gj
+
+            local _gq = Instance.new("TextLabel")
+            _gq.Size = UDim2.new((-8828+8829), -(-1586+1650), (-4503+4503), (-1582+1598))
+            _gq.Position = UDim2.new((4887-4887), (-3119+3175), (-8217+8217), (-8921+8964))
+            _gq.BackgroundTransparency = (-4668+4669)
+            _gq.Text = _d
+            _gq.TextColor3 = Color3.fromRGB((-9457+9607), (1400-1250), (7188-7038))
+            _gq.TextSize = (7733-7722)
+            _gq.Font = Enum.Font.Gotham
+            _gq.TextXAlignment = Enum.TextXAlignment.Left
+            _gq.Parent = _gj
+
+            local _gr = Instance.new("TextButton")
+            _gr.Name = "JoinDiscordButton"
+            _gr.Size = UDim2.new((5156-5155), -(4391-4375), (3851-3851), (-9422+9450))
+            _gr.Position = UDim2.new((-9450+9450), (-3407+3415), (-5961+5961), (9986-9918))
+            _gr.BackgroundColor3 = Color3.fromRGB((-8151+8197), (2028-1868), (5021-4954))
+            _gr.BorderSizePixel = (-1558+1558)
+            _gr.Text = "Join"
+            _gr.TextColor3 = Color3.fromRGB((328-73), (-4097+4352), (409-154))
+            _gr.TextSize = (-3683+3696)
+            _gr.Font = Enum.Font.GothamBold
+            _gr.AutoButtonColor = true
+            _gr.Parent = _gj
+
+            local _gs = Instance.new("UICorner")
+            _gs.CornerRadius = UDim.new((946-946), (9093-9087))
+            _gs.Parent = _gr
+
+            _gr.MouseButton1Click:Connect(function()
+                if setclipboard then
+                    setclipboard(_d)
+                end
+                _C("Club Brooks Suporte", "Link copiado: " .. _d, (-2078+2081))
+            end)
+
+            local _gt = -(13952-3954)
+            if _gh then
+                local _gu = _gh
+                while _gu and _gu.Parent and _gu.Parent ~= _gg do
+                    _gu = _gu.Parent
+                end
+                if _gu and _gu.Parent == _gg and _gu:IsA("GuiObject") then
+                    _gj.LayoutOrder = _gu.LayoutOrder - (-5130+5131)
+                    _gt = _gu.LayoutOrder
+                end
+            end
+
+            for _gv, _gw in ipairs(_gg:GetChildren()) do
+                if _gw ~= _gj and _gw:IsA("GuiObject") then
+                    if _gw.LayoutOrder <= _gj.LayoutOrder then
+                        _gw.LayoutOrder = _gt
+                        _gt = _gt + (-138+139)
+                    end
+                end
+            end
+            return
+        end
+        task.wait(0.1)
+    end
+end
+
+_fT:AddParagraph({ "Executor", "Delta" })
+_fT:AddSection({ "versao do Hub V1" })
+_fT:AddParagraph({ "Criadores", "Vt, PHZX" })
+
+task.spawn(_ge)
+
+local _gx = _fS:MakeTab({ "Início", "home" })
+
+_gx:AddSlider({
+    Name = "Speed",
+    Min = (-6276+6292),
+    Max = (7251-7051),
+    Increase = (-1753+1754),
+    Default = (-6934+6950),
+    Callback = function(_gy)
+        _dP = tonumber(_gy) or (1947-1931)
+        local _gz = _p.Character
+        local _gA = _gz and _gz:FindFirstChildOfClass("Humanoid")
+        _dR(_gA, _dP)
+    end
+})
+
+_gx:AddSlider({
+    Name = "Jump",
+    Min = (7561-7511),
+    Max = (5513-5313),
+    Increase = (643-642),
+    Default = (-1976+2026),
+    Callback = function(_gB)
+        _dQ = tonumber(_gB) or (-9907+9957)
+        local _gC = _p.Character
+        local _gD = _gC and _gC:FindFirstChildOfClass("Humanoid")
+        _dU(_gD, _dQ)
+    end
+})
+
+local _gE, _gF = {}, {}
+local _gG = nil
+local _gH = false
+local _gI = ""
+
+local function _gJ()
+    local _gK, _gL = {}, {}
+    for _gM, _gN in ipairs(_r:GetPlayers()) do
+        if _gN ~= _p then
+            _gK[_gN.Name] = _gN
+            table.insert(_gL, _gN.Name)
+        end
+    end
+    table.sort(_gL)
+    return _gK, _gL
+end
+
+_gE, _gF = _gJ()
+
+local _gP = _gx:AddDropdown({
+    Name = "Escolher Alvo",
+    Options = _gF,
+    Callback = function(_gO)
+        _gG = _gE[_gO]
+    end
+})
+
+local function _gQ(_gR)
+    _gE, _gF = _gJ()
+    if _gG and not _gE[_gG.Name] then
+        _gG = nil
+        if _gH then
+            _gH = false
+            local _gS = workspace.CurrentCamera
+            local _gT = _p.Character
+            local _gU = _gT and _gT:FindFirstChildOfClass("Humanoid")
+            if _gS and _gU then
+                pcall(function()
+                    _gS.CameraType = Enum.CameraType.Custom
+                    _gS.CameraSubject = _gU
+                end)
+            end
+        end
+    end
+
+    local _gV = table.concat(_gF, "|")
+    if _gV ~= _gI or _gR then
+        _gI = _gV
+        _G(_gP, _gF)
+    end
+
+    if _gR then
+        _C("Início", "Lista de jogadores atualizada!", (6724-6722))
+    end
+end
+
+_gQ(false)
+
+_r.PlayerAdded:Connect(function()
+    task.wait(0.2)
+    _gQ(false)
+end)
+
+_r.PlayerRemoving:Connect(function()
+    task.wait(0.2)
+    _gQ(false)
+end)
+
+task.spawn(function()
+    while task.wait((-2932+2934)) do
+        _gQ(false)
+    end
+end)
+
+_q.RenderStepped:Connect(function()
+    if not _gH then return end
+    local _gW = workspace.CurrentCamera
+    if not _gW then return end
+
+    if _gG and _gG.Parent and _gG.Character then
+        local _gX = _gG.Character:FindFirstChildOfClass("Humanoid")
+        if _gX then
+            pcall(function()
+                _gW.CameraType = Enum.CameraType.Custom
+                _gW.CameraSubject = _gX
+            end)
+        end
+    else
+        _gH = false
+        local _gY = _p.Character
+        local _gZ = _gY and _gY:FindFirstChildOfClass("Humanoid")
+        if _gZ then
+            pcall(function()
+                _gW.CameraType = Enum.CameraType.Custom
+                _gW.CameraSubject = _gZ
+            end)
+        end
+    end
+end)
+
+_gx:AddButton({
+    "Atualizar Lista",
+    function()
+        _gQ(true)
+    end
+})
+
+_gx:AddButton({
+    "View",
+    function()
+        local _ha = workspace.CurrentCamera
+        if _gH then
+            _gH = false
+            local _hb = _p.Character
+            local _hc = _hb and _hb:FindFirstChildOfClass("Humanoid")
+            if _ha and _hc then
+                pcall(function()
+                    _ha.CameraType = Enum.CameraType.Custom
+                    _ha.CameraSubject = _hc
+                end)
+            end
+            _C("View", "Câmera voltou para você!", (-2201+2204))
+            return
+        end
+
+        if not _gG or not _gG.Character then
+            _C("View", "Escolha um alvo válido primeiro!", (5469-5466))
+            return
+        end
+
+        local _hd = _gG.Character:FindFirstChildOfClass("Humanoid")
+        if _ha and _hd then
+            _gH = true
+            pcall(function()
+                _ha.CameraType = Enum.CameraType.Custom
+                _ha.CameraSubject = _hd
+            end)
+            _C("View", "Espectando " .. _gG.Name .. "!", (2481-2478))
+        end
+    end
+})
+
+_gx:AddButton({
+    "Teleportar pro Jogador",
+    function()
+        if not _gG or not _gG.Character then
+            _C("Teleportar", "Escolha um alvo válido primeiro!", (-7927+7930))
+            return
+        end
+
+        local _he = _gG.Character:FindFirstChild("HumanoidRootPart")
+        local _hf = _p.Character
+        local _hg = _hf and _hf:FindFirstChild("HumanoidRootPart")
+
+        if _he and _hg then
+            pcall(function()
+                _hg.AssemblyLinearVelocity = Vector3.zero
+                _hg.AssemblyAngularVelocity = Vector3.zero
+                _hg.CFrame = _he.CFrame * CFrame.new((-33+33), (9764-9764), -3.5)
+            end)
+            _C("Teleportar", "Teleportado para " .. _gG.Name .. "!", (-998+1001))
+        else
+            _C("Teleportar", "Alvo sem posição disponível.", (2005-2002))
+        end
+    end
+})
+
+_gx:AddSection({ "rgb" })
+
+_gx:AddToggle({
+    Name = "Ativar RGB Name",
+    Description = "Ativa ou desativa a troca automática de cor do nome e emoji.",
+    Default = false,
+    Callback = function(_hh)
+        _ea = _hh
+        if _hh then
+            _ee()
+            _C("RGB Name", "RGB Name ATIVADO!", (6942-6939))
+        else
+            _C("RGB Name", "RGB Name DESATIVADO!", (-1109+1112))
+        end
+    end
+})
+
+_gx:AddSlider({
+    Name = "Velocidade de troca de cor",
+    Description = "1 = Lento | 10 = Mais rápido",
+    Min = (9156-9155),
+    Max = (-6936+6946),
+    Increase = (-2420+2421),
+    Default = (-7770+7775),
+    Callback = function(_hi)
+        _eb = tonumber(_hi) or (-992+997)
+    end
+})
+
+local _hj = _fS:MakeTab({ "Vehicle", "car" })
+local _hk = "200"
+local _hl = "3"
+
+_hj:AddTextBox({
+    Name = "Velocidade do Carro",
+    Description = "Ex: 200 ou 500",
+    PlaceholderText = "Ex: 200 ou 500",
+    Callback = function(_hm)
+        _hk = tostring(_hm or "")
+        local _hn = tonumber(_hm)
+        if _hn then
+            local _ho, _hp = _fE(_hn)
+            if not _ho then
+                _C("Vehicle", _hp, (6474-6471))
+            end
+        end
+    end
+})
+
+_hj:AddButton({
+    "Aplicar Velocidade",
+    function()
+        local _hq, _hr = _fE(_hk)
+        _C(_hq and "Vehicle" or "Erro", _hq and ("Velocidade enviada: " .. tostring(_hk)) or _hr, (-3144+3147))
+    end
+})
+
+_hj:AddTextBox({
+    Name = "Turbo",
+    Description = "Ex: 3 (ou passe de 3)",
+    PlaceholderText = "Ex: 3 (ou passe de 3)",
+    Callback = function(_hs)
+        _hl = tostring(_hs or "")
+        local _ht = tonumber(_hs)
+        if _ht then
+            local _hu, _hv = _fL(_ht)
+            if not _hu then
+                _C("Vehicle", _hv, (5438-5435))
+            end
+        end
+    end
+})
+
+_hj:AddButton({
+    "Aplicar Turbo",
+    function()
+        local _hw, _hx = _fL(_hl)
+        _C(_hw and "Vehicle" or "Erro", _hw and ("Turbo enviado: " .. tostring(_hl)) or _hx, (-8682+8685))
+    end
+})
+
+local _hy = _fS:MakeTab({ "Troll", "flame" })
+local _hz, _hA = {}, {}
+local _hB = nil
+
+local function _hC()
+    local _hD, _hE = {}, {}
+    for _hF, _hG in ipairs(_r:GetPlayers()) do
+        if _hG ~= _p then
+            _hD[_hG.Name] = _hG
+            table.insert(_hE, _hG.Name)
+        end
+    end
+    table.sort(_hE)
+    return _hD, _hE
+end
+
+_hz, _hA = _hC()
+
+local _hI = _hy:AddDropdown({
+    Name = "Escolher Alvo",
+    Options = _hA,
+    Callback = function(_hH)
+        _hB = _hz[_hH]
+    end
+})
+
+_hy:AddButton({
+    "Atualizar Lista",
+    function()
+        _hz, _hA = _hC()
+        if _hB and not _hz[_hB.Name] then
+            _hB = nil
+        end
+        _G(_hI, _hA)
+        _C("Troll", "Lista de jogadores atualizada!", (-8613+8615))
+    end
+})
+
+_hy:AddButton({
+    "Fling",
+    function()
+        if not _hB then
+            _C("Troll", "Escolha um alvo primeiro!", (-8553+8556))
+            return
+        end
+        local _hJ, _hK = _er(_hB)
+        _C(_hJ and "Troll" or "Erro", _hJ and ("Fling aplicado em " .. _hB.Name .. "!") or _hK, (2000-1997))
+    end
+})
+
+local _hL, _hM = {}, {}
+local _hN = nil
+local _hO = "BabyBoy"
+
+local function _hP()
+    local _hQ, _hR = {}, {}
+    for _hS, _hT in ipairs(_r:GetPlayers()) do
+        if _hT ~= _p then
+            _hQ[_hT.Name] = _hT
+            table.insert(_hR, _hT.Name)
+        end
+    end
+    table.sort(_hR)
+    return _hQ, _hR
+end
+
+_hL, _hM = _hP()
+
+local _hV = _hy:AddDropdown({
+    Name = "Escolher Alvo (Baby)",
+    Options = _hM,
+    Callback = function(_hU)
+        _hN = _hL[_hU]
+    end
+})
+
+_hy:AddButton({
+    "Atualizar Lista",
+    function()
+        _hL, _hM = _hP()
+        if _hN and not _hL[_hN.Name] then
+            _hN = nil
+        end
+        _G(_hV, _hM)
+        _C("Troll", "Lista de alvos do baby atualizada!", (-7741+7743))
+    end
+})
+
+_hy:AddTextBox({
+    Name = "Nome do Baby",
+    Description = "Ex: BabyBoy ou BabyGirl",
+    PlaceholderText = "Ex: BabyBoy ou BabyGirl",
+    Callback = function(_hW)
+        _hO = tostring(_hW or "BabyBoy")
+    end
+})
+
+_hy:AddButton({
+    "Enviar Baby pro Alvo",
+    function()
+        local _hX, _hY = _fo(_hN, _hO)
+        _C(_hX and "Troll" or "Erro", _hX and ("Baby enviado em " .. _hN.Name .. "!") or _hY, (-4322+4325))
+    end
+})
+
+_hy:AddButton({
+    "Remover Baby",
+    function()
+        local _hZ, _ia = _fA()
+        _C(_hZ and "Troll" or "Erro", _hZ and "Baby removido do alvo!" or _ia, (-6137+6140))
+    end
+})
+
+_hy:AddDropdown({
+    Name = "Onde quer o Baby?",
+    Description = "Escolha entre Nas Costas ou Na Cara.",
+    Options = { "Nas Costas", "Na Cara" },
+    Default = "Nas Costas",
+    Callback = function(_ib)
+        _eL = tostring(_ib)
+        _C("Baby", "Local do baby definido para: " .. _eL, (-1163+1165))
+    end
+})
+
+_hy:AddSlider({
+    Name = "Velocidade do Baby",
+    Min = (-2377+2378),
+    Max = (2117-2057),
+    Increase = 0.5,
+    Default = 6.5,
+    Callback = function(_ic)
+        _eK = tonumber(_ic) or 6.5
+    end
+})
+
+_hy:AddButton({
+    "Colar Baby",
+    function()
+        local _id, _ie = _fx()
+        if _ie then
+            _C("Erro", _ie, (-8585+8588))
+            return
+        end
+        _C(
+            "Baby",
+            _id and ("Baby colado em " .. _eL .. " (oscilando)!") or "Modo colado desativado!",
+            (4488-4485)
+        )
+    end
+})
+
+local _if = _fS:MakeTab({ "Música", "music" })
+
+local _ig = {
+    ["ANTARES"] = "79075022796596",
+    ["Quem tá passando é o trem"] = "137828639403630",
+    ["MONTAGEM AI"] = "135958179501280",
+    ["Ce Ta Nervosa"] = "81744758291664",
+    ["paris"] = "93483751210667",
+    ["Sópra"] = "106952008398119",
+    ["GRWM"] = "108306423679517",
+    ["EU APLICO O CHA"] = "86866545861125",
+    ["Pé Direito"] = "127870629973068",
+    ["LIGOU NA MADRUGA"] = "118906056296419",
+    ["VIRA MORTAL"] = "85464353244509",
+    ["Bafora No Plugg"] = "122367698779698",
+    ["TROPA DOS SEM AMOR X ONE WAY"] = "125784363463466",
+    ["MONTAGEM DE BANDIDO 2"] = "74967642581893",
+    ["TITANIC"] = "75498888713958",
+    ["MANDELÃO CLASSE A"] = "136514868732136",
+    ["Supremo"] = "123295964560127",
+    ["Multiplicou"] = "135750430892149",
+    ["Pantanal"] = "94880156546772",
+    ["Pai"] = "108808025565103",
+    ["AUTOMOTIVO PO_RR4 IZABELA"] = "124950663117359",
+    ["vem louvando (MotoG)"] = "105862685513093",
+    ["mega quebra baile (MotoG)"] = "138911072832689",
+    ["ritmada sayonara (MotoG)"] = "123868933091795",
+    ["só cavu (MotoG)"] = "114255201746886",
+    ["pontinho dos fluxos (MotoG)"] = "115908160799460",
+    ["faculdade criminosa (MotoG)"] = "132897595613483",
+    ["ritmada antinormie2000 (MotoG)"] = "113487978519784",
+    ["MONTAGEM - EMPINA NA ONDA (MotoG/larparam)"] = "138738876309237",
+    ["GURIZADA DO PÓ ESPECIAL POLENTA E DROGA - DJ ÉL RS (MotoG/larparam)"] = "138981629726601",
+    ["MC JUNINHO 22 - VEM SENTA COM ESSA XRC - DJYURIDO2Vc (MotoG/larparam)"] = "80776754225911",
+    ["PEITA DA LACOSTE (MotoG/larparam)"] = "121544291272731",
+    ["meca preta (MotoG)"] = "108226178439659",
+    ["f to nem ai (MotoG)"] = "99250885177756",
+    ["montagem f1 (MotoG)"] = "109420292213975",
+    ["os cria ta de radinho (MotoG)"] = "122271413003280",
+    ["ID Privado 1"] = "73309340774353",
+    ["ID Privado 2"] = "108565394787763",
+    ["ID Privado 3"] = "72386421897183",
+    ["ID Privado 4"] = "107403997366306",
+    ["ID Privado 5"] = "95636831307038",
+    ["Dz7 1"] = "",
+    ["Dz7 2"] = "",
+    ["dz7 3"] = "",
+    ["Dz7 4"] = "",
+}
+
+local _ih = {}
+for _ii in pairs(_ig) do table.insert(_ih, _ii) end
+
+local function _ij()
+    local _ik = _p.Character
+    local _il = _ik and _ik:FindFirstChild("Boombox")
+    return (_il and _il:IsA("Tool")) and _il or nil
+end
+
+local function _im(_in)
+    _in = tostring(_in)
+    if not tonumber(_in) then return false, "ID inválido" end
+
+    local _io = _ij()
+    if not _io then return false, "Equipe a Boombox na mão primeiro!" end
+
+    local _ip = _io:FindFirstChildWhichIsA("Sound", true)
+    if _ip then
+        _ip.SoundId = "rbxassetid://" .. _in
+        _ip.Looped = true
+        _ip.Volume = 0.5
+        _ip:Play()
+    end
+
+    local _iq = _u:FindFirstChild("RE")
+    local _ir = _iq and _iq:FindFirstChild("PlayerToolEvent")
+    if _ir then
+        pcall(function() _ir:FireServer("ToolMusicText", _in, nil, true) end)
+        return true, nil
+    end
+    return false, "Remote PlayerToolEvent não encontrado."
+end
+
+_if:AddDropdown({
+    Name = "Catálogo de Músicas",
+    Description = "Escolha uma música para tocar.",
+    Options = _ih,
+    Callback = function(_is)
+        local _it = _ig[_is]
+        if _it then
+            local _iu, _iv = _im(_it)
+            _C(_iu and "Música" or "Erro", _iu and ("Tocando " .. _is .. " na Boombox!") or _iv, (-2301+2304))
+        end
+    end
+})
+
+_if:AddSection({ "Controle" })
+local _iw = ""
+
+_if:AddTextBox({
+    Name = "ID Customizado",
+    Description = "Ex: 1837879082",
+    PlaceholderText = "Ex: 1837879082",
+    Callback = function(_ix)
+        _iw = tostring(_ix or "")
+    end
+})
+
+_if:AddButton({
+    "Tocar ID Customizado",
+    function()
+        if _iw and _iw ~= "" then
+            local _iy, _iz = _im(_iw)
+            if not _iy then _C("Erro", _iz, (-5525+5529)) end
+        end
+    end
+})
+
+_if:AddButton({
+    "Pausar Música",
+    function()
+        local _iA = _ij()
+        if _iA then
+            local _iB = _iA:FindFirstChildWhichIsA("Sound", true)
+            if _iB then _iB:Stop() end
+            local _iC = _u:FindFirstChild("RE")
+            local _iD = _iC and _iC:FindFirstChild("PlayerToolEvent")
+            if _iD then pcall(function() _iD:FireServer("ToolMusicText", "", nil, true) end) end
+        else
+            _C("Erro", "Equipe a Boombox na mão!", (-7660+7664))
+        end
+    end
+})
+
+local _iE = _fS:MakeTab({ "Segurança", "shield" })
+_iE:AddToggle({
+    Name = "Anti Sit (Bloqueio Total)",
+    Description = "Bloqueia o estado de sentar e desativa colisão de assentos.",
+    Default = false,
+    Callback = function(_iF)
+        _cU = _iF
+        if _iF then
+            _dw(_p.Character)
+            _dE(_p.Character)
+        else
+            _dl()
+            _di()
+            _df()
+        end
+        _C("Segurança", _iF and "Anti Sit BLINDADO ATIVADO." or "Anti Sit DESATIVADO.", (-6148+6151))
+    end
+})
+
+local _iG = _fS:MakeTab({ "Config", "settings" })
+
+local function _iH(_iI)
+    local _iJ = tostring(_iI)
+
+    local _iK = {
+        ["Preto"] = {
+            Fundo1 = Color3.fromRGB((-7735+7750), (-8918+8933), (-2166+2181)),
+            Fundo2 = Color3.fromRGB((-9381+9403), (-6985+7007), (4354-4332)),
+            Borda = Color3.fromRGB((4790-4745), (2957-2912), (-5085+5130)),
+            Texto = Color3.fromRGB((-981+1221), (9810-9570), (4231-3991)),
+            Destaque = Color3.fromRGB((6072-5852), (4676-4456), (-3070+3290))
+        },
+        ["Branco"] = {
+            Fundo1 = Color3.fromRGB((457-222), (1011-776), (6489-6254)),
+            Fundo2 = Color3.fromRGB((6025-5805), (-1760+1980), (206+14)),
+            Borda = Color3.fromRGB((-3545+3725), (8457-8277), (5123-4943)),
+            Texto = Color3.fromRGB((7349-7329), (-369+389), (7106-7086)),
+            Destaque = Color3.fromRGB((-1298+1338), (6579-6539), (6308-6268))
+        },
+        ["Verde"] = {
+            Fundo1 = Color3.fromRGB((7712-7698), (785-757), (6109-6091)),
+            Fundo2 = Color3.fromRGB((-6252+6272), (6783-6743), (-1509+1535)),
+            Borda = Color3.fromRGB((-2982+3028), (-4242+4446), (914-801)),
+            Texto = Color3.fromRGB((9172-8937), (-2915+3170), (7555-7315)),
+            Destaque = Color3.fromRGB((1454-1408), (-1248+1452), (848-735))
+        }
+    }
+
+    local _iL = _iK[_iJ]
+    if not _iL then return end
+
+    pcall(function()
+        if type(_o.SetTheme) == "function" then
+            _o:SetTheme(_iJ)
+        end
+    end)
+
+    local _iM = {}
+    pcall(function() table.insert(_iM, game:GetService("CoreGui")) end)
+    pcall(function() table.insert(_iM, gethui()) end)
+    pcall(function() table.insert(_iM, _p:FindFirstChild("PlayerGui")) end)
+
+    for _iN, _iO in ipairs(_iM) do
+        if _iO then
+            for _iP, _iQ in ipairs(_iO:GetChildren()) do
+                if _iQ:IsA("ScreenGui") and (_iQ.Name:find("redz") or _iQ.Name:find("Redz") or _iQ:FindFirstChild("Club Brooks", true)) then
+                    for _iR, _iS in ipairs(_iQ:GetDescendants()) do
+                        pcall(function()
+                            if _iS.Name == "JoinDiscordButton" then
+                                _iS.BackgroundColor3 = Color3.fromRGB((9997-9951), (5163-5003), (-4303+4370))
+                                _iS.TextColor3 = Color3.fromRGB((-1832+2087), (2024-1769), (3030-2775))
+                                return
+                            end
+                            if _iS:IsA("Frame") or _iS:IsA("ScrollingFrame") or _iS:IsA("TextButton") or _iS:IsA("TextBox") then
+                                if _iS.BackgroundTransparency < (4690-4689) then
+                                    _iS.BackgroundColor3 = (_iS:IsA("TextButton") or _iS:IsA("TextBox")) and _iL.Fundo2 or _iL.Fundo1
+                                end
+                            elseif _iS:IsA("UIGradient") then
+                                _iS.Color = ColorSequence.new(_iL.Fundo1, _iL.Fundo2)
+                            elseif _iS:IsA("UIStroke") then
+                                _iS.Color = _iL.Borda
+                            elseif _iS:IsA("TextLabel") or _iS:IsA("TextButton") or _iS:IsA("TextBox") then
+                                _iS.TextColor3 = _iL.Texto
+                            elseif _iS:IsA("ImageLabel") or _iS:IsA("ImageButton") then
+                                if _iS.Image ~= ("rbxassetid://" .. _c) then
+                                    _iS.ImageColor3 = _iL.Destaque
+                                end
+                            end
+                        end)
+                    end
+                end
+            end
+        end
+    end
+end
+
+_iG:AddDropdown({
+    Name = "Cor do Hub",
+    Description = "Altera o tema visual do Hub.",
+    Options = { "Preto", "Branco", "Verde" },
+    Default = "Preto",
+    Callback = function(_iT)
+        _iH(_iT)
+        _C("Config", "Tema alterado para: " .. tostring(_iT), (5374-5371))
+    end
+})
+
+_iG:AddButton({
+    "Pausar",
+    function()
+        if not _bN then
+            _bT()
+            _C("Config", "Música GRWM pausada. Clique em Pausar de novo para retomar.", (-7049+7052))
+        else
+            _bR(false)
+            _C("Config", "Música GRWM retomada no volume 20!", (4940-4937))
+        end
+    end
+})
+
+_fS:SelectTab(_fT)
+task.delay(0.5, _ge)
+
+-- =========================================================
+-- PAINEL ADMIN NORMAL NO WINDUI
+-- =========================================================
+if _W() then
+    _A = _e({ _b })
+    if _A then
+        pcall(function()
+            _A:Notify({
+                Title = "Admin",
+                Content = "permissão admin concedida",
+                Icon = "shield-check",
+                Duration = (-2797+2802)
+            })
+        end)
+
+        local _iU = _A:CreateWindow({
+            Title = "Brocasitx Admin",
+            Icon = "skull",
+            Folder = "BrocasitxAdminZero",
+            Size = UDim2.fromOffset((-5235+5715), (7686-7326)),
+            Transparent = true,
+            Theme = "Dark",
+        })
+        _z = _iU
+
+        local _iV = _iU:Tab({ Title = "Admin", Icon = "shield-alert" })
+        local _iW, _iX = {}, {}
+        local _iY = nil
+
+        local function _iZ()
+            local _ja, _jb = {}, {}
+            for _jc, _jd in ipairs(_r:GetPlayers()) do
+                if _jd ~= _p then
+                    _ja[_jd.Name] = _jd
+                    table.insert(_jb, _jd.Name)
+                end
+            end
+            table.sort(_jb)
+            return _ja, _jb
+        end
+
+        _iW, _iX = _iZ()
+
+        local _jf = _iV:Dropdown({
+            Title = "Escolher Alvo",
+            Values = _iX,
+            Callback = function(_je)
+                _iY = _iW[_je]
+            end,
+        })
+
+        _iV:Button({
+            Title = "Atualizar Lista",
+            Callback = function()
+                _iW, _iX = _iZ()
+                if _iY and not _iW[_iY.Name] then
+                    _iY = nil
+                end
+                pcall(function()
+                    if _jf and type(_jf.Refresh) == "function" then
+                        _jf:Refresh(_iX, true)
+                    end
+                end)
+                _A:Notify({
+                    Title = "Admin",
+                    Content = "Lista de jogadores atualizada!",
+                    Icon = "refresh-cw",
+                    Duration = (9029-9027)
+                })
+            end,
+        })
+
+        _iV:Button({
+            Title = "Mandar Aviso",
+            Callback = function()
+                if not _iY then
+                    _A:Notify({ Title = "Admin", Content = "Escolha um alvo primeiro!", Icon = "x", Duration = (8432-8429) })
+                    return
+                end
+                _cE(_iY, "aviso")
+            end,
+        })
+
+        _iV:Button({
+            Title = "Trazer (Bring)",
+            Callback = function()
+                if not _iY then
+                    _A:Notify({ Title = "Admin", Content = "Escolha um alvo primeiro!", Icon = "x", Duration = (-4581+4584) })
+                    return
+                end
+                local _jg = _p.Character
+                local _jh = _jg and _jg:FindFirstChild("HumanoidRootPart")
+                if _jh then
+                    local _ji = _jh.CFrame * CFrame.new((246-246), (8180-8180), -(1259-1255))
+                    _cE(_iY, "bring", {
+                        x = _ji.X,
+                        y = _ji.Y,
+                        z = _ji.Z
+                    })
+                end
+            end,
+        })
+
+        _iV:Button({
+            Title = "Prender (Jail)",
+            Callback = function()
+                if not _iY then
+                    _A:Notify({ Title = "Admin", Content = "Escolha um alvo primeiro!", Icon = "x", Duration = (1470-1467) })
+                    return
+                end
+                local _jj = _iY.Character
+                local _jk = _jj and _jj:FindFirstChild("HumanoidRootPart")
+                local _jl = {}
+                if _jk then
+                    _jl.jx = _jk.Position.X
+                    _jl.jy = _jk.Position.Y
+                    _jl.jz = _jk.Position.Z
+                end
+                _cE(_iY, "jail", _jl)
+            end,
+        })
+
+        _iV:Button({
+            Title = "Soltar (Unjail)",
+            Callback = function()
+                if not _iY then
+                    _A:Notify({ Title = "Admin", Content = "Escolha um alvo primeiro!", Icon = "x", Duration = (9758-9755) })
+                    return
+                end
+                _cE(_iY, "unjail")
+            end,
+        })
+
+        _iV:Button({
+            Title = "Matar (Kill)",
+            Callback = function()
+                if not _iY then
+                    _A:Notify({ Title = "Admin", Content = "Escolha um alvo primeiro!", Icon = "x", Duration = (-7864+7867) })
+                    return
+                end
+                _cE(_iY, "kill")
+            end,
+        })
+    end
+end
